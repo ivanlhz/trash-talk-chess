@@ -1,4 +1,5 @@
 // Historial de partidas acabadas y su resumen por rival y por pareja.
+import { relativeElo, type Elo } from './elo.ts'
 import type { PlayerStats } from './stats.ts'
 import { totalTokens } from './stats.ts'
 import type { Billing, Color, EndReason, PlayerInfo } from './types.ts'
@@ -42,7 +43,7 @@ export interface Duel {
 }
 /** Partida suelta para la lista: sin estadísticas y con lo justo para su PGN. */
 export interface PlayedGame extends Omit<GameRecord, 'white' | 'black'> { white: PlayerInfo; black: PlayerInfo; replay: boolean }
-export interface History { games: number; rivals: (Rival & Totals)[]; duels: Duel[] }
+export interface History { games: number; rivals: (Rival & Totals & { elo: Elo | null })[]; duels: Duel[] }
 
 const mean = (values: (number | null)[]): number | null => {
   const known = values.filter((v) => v !== null)
@@ -102,9 +103,12 @@ export function summarise(records: GameRecord[]): History {
     const id = `${rivalKey(a.player)} ${rivalKey(b.player)}`
     duels.set(id, { a: describe(a.player), b: describe(b.player), games: [...(duels.get(id)?.games ?? []), { a, b, record }] })
   }
+  const elo = relativeElo([...duels.values()].map(({ a, b, games }) => ({
+    a: a.key, b: b.key, games: games.length, points: games.reduce((n, g) => n + (g.a.result === 'win' ? 1 : g.a.result === 'draw' ? 0.5 : 0), 0),
+  })))
   return {
     games: records.length,
-    rivals: [...rivals.values()].map(({ rival, entries }) => ({ ...rival, ...totals(entries) })).sort((x, y) => y.games - x.games),
+    rivals: [...rivals.values()].map(({ rival, entries }) => ({ ...rival, ...totals(entries), elo: elo.get(rival.key) ?? null })).sort((x, y) => y.games - x.games),
     duels: [...duels.values()].map(({ a, b, games }): Duel => {
       const [totalsA, totalsB] = [totals(games.map((g) => g.a)), totals(games.map((g) => g.b))]
       const points = totalsA.wins + totalsA.draws / 2

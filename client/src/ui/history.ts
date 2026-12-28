@@ -1,3 +1,4 @@
+import { ELO_MIN_GAMES, type Elo } from '../../../shared/elo.ts'
 import type { Duel, History, PlayedGame, Rival, Totals } from '../../../shared/history.ts'
 import type { EndReason } from '../../../shared/types.ts'
 import { resolveAccents } from './color.ts'
@@ -44,12 +45,33 @@ function duelCard(duel: Duel): HTMLElement {
     h('p', { class: 'duel-reasons' }, `Terminaron: ${Object.entries(duel.reasons).sort((x, y) => y[1] - x[1]).map(([reason, n]) => `${n} ${REASONS[reason as EndReason]}`).join(', ')}.`))
 }
 
+/** A decenas: afinar más daría una precisión que no hay. */
+const tens = (n: number) => Math.round(n / 10) * 10
+
+const shownElos = (rivals: History['rivals']) => rivals.flatMap((r) => (r.elo && r.elo.games >= ELO_MIN_GAMES ? [r.elo] : []))
+const shownGroups = (rivals: History['rivals']) => [...new Set(shownElos(rivals).map((e) => e.group))]
+
+function eloCell(elo: Elo | null, groups: number[]): HTMLElement {
+  const missing = ELO_MIN_GAMES - (elo?.games ?? 0)
+  if (!elo || missing > 0) return h('td', { class: 'elo-missing' }, missing === 1 ? 'Falta 1 partida' : `Faltan ${missing} partidas`)
+  return h('td', { class: 'elo' }, `${tens(elo.rating)} ± ${tens(elo.margin)}`, groups.length > 1 && h('small', {}, `Grupo ${groups.indexOf(elo.group) + 1}`))
+}
+
+function eloNotes(rivals: History['rivals']): HTMLElement[] {
+  return [
+    h('p', {}, `El ELO relativo compara solo a los modelos que han jugado aquí: 1500 es la media y no equivale al de Lichess o chess.com. El valor real estará casi siempre dentro del margen (±). Hacen falta ${ELO_MIN_GAMES} partidas contra otros modelos.`),
+    ...(shownElos(rivals).some((e) => e.sweep) ? [h('p', {}, 'Si un modelo lo gana o lo pierde todo, su ELO es una estimación prudente: la distancia real puede ser mayor.')] : []),
+    ...(shownGroups(rivals).length > 1 ? [h('p', {}, 'Los ELO de grupos distintos no se pueden comparar: esos modelos aún no tienen rivales en común.')] : []),
+  ]
+}
+
 function rivalTable(rivals: History['rivals']): HTMLElement {
+  const groups = shownGroups(rivals)
   return h('table', { class: 'figures figures-rivals' },
-    h('thead', {}, h('tr', {}, ...['Modelo', 'Partidas', 'Gana', 'Tablas', 'Pierde', ...COLUMNS.map(([label]) => label), 'Coste total'].map((label) => h('th', { scope: 'col' }, label)))),
+    h('thead', {}, h('tr', {}, ...['Modelo', 'Partidas', 'Gana', 'Tablas', 'Pierde', 'ELO relativo', ...COLUMNS.map(([label]) => label), 'Coste total'].map((label) => h('th', { scope: 'col' }, label)))),
     h('tbody', {}, ...rivals.map((r) => h('tr', {},
       h('th', { scope: 'row' }, posterName(r.label), h('small', {}, effort(r))),
-      ...[r.games, r.wins, r.draws, r.losses].map((n) => h('td', {}, n)), ...COLUMNS.map(([, value]) => h('td', {}, value(r))), h('td', {}, dollars(r.cost))))))
+      ...[r.games, r.wins, r.draws, r.losses].map((n) => h('td', {}, n)), eloCell(r.elo, groups), ...COLUMNS.map(([, value]) => h('td', {}, value(r))), h('td', {}, dollars(r.cost))))))
 }
 
 const RECENT = 5
@@ -96,7 +118,7 @@ export function openHistory(): void {
         h('h3', { class: 'data-title' }, 'Últimas partidas'), gameList(history.played),
         h('h3', { class: 'data-title' }, 'Cara a cara'), ...history.duels.map(duelCard),
         h('h3', { class: 'data-title' }, 'Por modelo'), h('div', { class: 'figures-scroll', tabindex: '0', role: 'group', 'aria-label': 'Datos por modelo' }, rivalTable(history.rivals)),
-        h('div', { class: 'data-notes' },
+        h('div', { class: 'data-notes' }, ...eloNotes(history.rivals),
           h('p', {}, 'El mismo modelo con otro esfuerzo cuenta como otro rival. Las tablas valen medio punto. Las partidas que paras tú no cuentan.'),
           h('p', {}, 'El coste es a precio de API. Con una suscripción es orientativo, no un cargo.')))
     } catch {

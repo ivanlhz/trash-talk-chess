@@ -74,3 +74,9 @@ Entry format:
 **Why:** lo pidió el usuario. Decenas de proyectos usan `llm-chess-arena`; el juego a ciegas no aparecía en los README de los más parecidos.
 **Evidence:** `test/replay.test.ts`, `test/server.test.ts`; partida real Haiku 5.5-GPT-6 Luna repetida en el navegador con pausa, saltos, teclado, velocidad y móvil, y con otra partida en marcha.
 **Next:** las partidas anteriores a este cambio solo tienen PGN con jugadas. Interfaz en inglés pendiente de decidir.
+
+## 2026-12-28 · F-020 · ELO relativo con margen
+**Decision:** Bradley-Terry sobre todas las partidas, centrado en 1500 por grupo de modelos conectados y con un reparto previo de 400 puntos para que un 6-0 no dé infinito. Se redondea a decenas y se oculta con menos de 5 partidas contra otros. La tabla sigue ordenada por partidas jugadas.
+**Why:** lo pidió el usuario; antes había descartado un ranking. El primer cálculo del margen (curvatura en un punto) solo acertaba el 90 % con diferencias grandes; promediando sobre la incertidumbre acierta entre el 93 y el 97 % en simulaciones de 3000 torneos por caso.
+**Evidence:** `test/elo.test.ts`; visto en el navegador a 1280 y 390 px con partidas reales e inventadas. Sin revisión independiente.
+**Next:** no tiene en cuenta la ventaja de las blancas; las series alternan colores.

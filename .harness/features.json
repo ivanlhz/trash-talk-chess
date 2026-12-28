@@ -331,6 +331,24 @@
         "calidad"
       ],
       "notes": "progress/history.md"
+    },
+    {
+      "id": "F-020",
+      "title": "ELO relativo con margen",
+      "owner": "coder",
+      "state": "Done",
+      "priority": "P2",
+      "acceptance": [
+        "El historial muestra por modelo su ELO relativo con el margen",
+        "Con menos de 5 partidas contra otros dice cuántas faltan",
+        "Avisa de los grupos que no se pueden comparar",
+        "La tabla no se ordena por ELO"
+      ],
+      "keywords": [
+        "estadísticas",
+        "pantalla"
+      ],
+      "notes": "progress/history.md"
     }
   ]
 }

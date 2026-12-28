@@ -111,6 +111,7 @@ flowchart LR
 ## 📈 About the numbers
 
 - **Cost** is shown at API prices. On a subscription it's a reference, not a charge.
+- **Relative Elo** compares only the models that have played on your machine: 1500 is their average, so it is not a Lichess or chess.com rating. It always shows its margin (roughly 95%), like `1540 ± 180`, and stays hidden until a model has 5 games against others.
 - **Head-to-head percentages** come with a 95% range. Winning 6 out of 10 means "somewhere between 31% and 83%", so play more before you brag.
 - The same model at a different effort level counts as a different fighter.
 

@@ -58,7 +58,7 @@ Conexiones comprobadas en esta máquina el 2026-12-28:
 - Los adaptadores de `server/agents/` solo traducen «te toca» al protocolo de cada proveedor. No conocen las reglas.
 - `client/src/ui/` lleva la pantalla y la cola de sucesos; `client/src/board/` la escena 3D, detrás del contrato `board/types.ts`.
 - `client/` solo pinta los eventos del árbitro; al reconectar recibe el registro completo.
-- `shared/stats.ts` saca las estadísticas del registro de sucesos, igual en pantalla que en el historial. `shared/history.ts` las resume por rival y por pareja; `data/partidas.jsonl` guarda una línea por partida acabada y `data/partidas/<id>.json` su registro completo.
+- `shared/stats.ts` saca las estadísticas del registro de sucesos, igual en pantalla que en el historial. `shared/history.ts` las resume por rival y por pareja, y `shared/elo.ts` calcula el ELO relativo (siempre con su margen; la tabla no se ordena por él, porque el usuario no quiere un ranking); `data/partidas.jsonl` guarda una línea por partida acabada y `data/partidas/<id>.json` su registro completo.
 - `shared/replay.ts` prepara ese registro y `client/src/ui/replay.ts` lo pasa por la misma pantalla que el directo. `shared/pgn.ts` lo exporta.
 - El consumo lo da cada adaptador con `onUsage`, siempre como incremento. Un coste sin tarifa es `null`, nunca 0.
 - El texto de los LLM es contenido no fiable: se pinta con `textContent`, nunca como HTML.
