@@ -1,0 +1,33 @@
+{
+  "name": "trash-talk-chess",
+  "private": true,
+  "version": "1.0.0",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "start": "bun run build && bun server/index.ts",
+    "build": "bunx --bun vite build client --logLevel warn",
+    "dev": "bun --watch server/index.ts",
+    "check": "tsc --noEmit",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "@fontsource-variable/archivo": "^6.0.1",
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "chess.js": "^1.4.0",
+    "opencode-ai": "^1.19.6",
+    "stockfish": "^19.0.2",
+    "three": "^0.188.0",
+    "ws": "^8.23.4"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/three": "^0.188.0",
+    "@types/ws": "^8.18.2",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  },
+  "trustedDependencies": [
+    "opencode-ai"
+  ]
+}

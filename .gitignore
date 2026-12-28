@@ -1,0 +1,7 @@
+node_modules/
+client/dist/
+.env
+*.log
+.harness/.logs/
+data/
+.harness/progress/results/**/*.png

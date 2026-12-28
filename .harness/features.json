@@ -1,0 +1,336 @@
+{
+  "version": 1,
+  "project": "gambito",
+  "states": [
+    "Backlog",
+    "In-Progress",
+    "Verified",
+    "Done"
+  ],
+  "owners": [
+    "orchestrator",
+    "coder",
+    "reviewer"
+  ],
+  "policy": {
+    "in_progress_limit": 3,
+    "promotion_rule": "Done requires init.sh green + reviewer PASS + history.md entry"
+  },
+  "features": [
+    {
+      "id": "F-001",
+      "title": "Base del proyecto y comprobaciones",
+      "owner": "coder",
+      "state": "Done",
+      "priority": "P0",
+      "acceptance": [
+        "`bun run check` pasa sobre servidor y cliente",
+        "`bun start` compila el cliente y abre el servidor en 127.0.0.1",
+        "init.sh ejecuta tipos y pruebas"
+      ],
+      "keywords": [
+        "config",
+        "calidad"
+      ],
+      "notes": "Bun 1.5; tipos y pruebas en init.sh"
+    },
+    {
+      "id": "F-002",
+      "title": "Árbitro de la partida",
+      "owner": "coder",
+      "state": "Done",
+      "priority": "P0",
+      "acceptance": [
+        "Alterna turnos y termina por mate, tablas, abandono, tiempo o decisión de los jueces",
+        "Una jugada ilegal se rechaza con explicación y suma una falta; 5 en un turno pierden la partida",
+        "Un fallo técnico (sesión, límite de uso) pausa la partida y permite reintentar; no la pierde",
+        "Cada suceso queda en un registro en memoria: al recargar la página se recupera la partida en curso",
+        "Pruebas automáticas de los casos anteriores"
+      ],
+      "keywords": [
+        "servidor",
+        "reglas"
+      ],
+      "notes": "9 pruebas en test/match.test.ts"
+    },
+    {
+      "id": "F-003",
+      "title": "Servidor MCP con una entrada por jugador",
+      "owner": "coder",
+      "state": "Done",
+      "priority": "P0",
+      "acceptance": [
+        "Herramientas: get_state, make_move, say, resign y wait_for_turn",
+        "El estado incluye color, tablero, FEN, jugadas legales, historial, chat y relojes",
+        "Con el token de un color no se puede mover el otro",
+        "make_move lleva un pensamiento secreto para el público y una frase para el rival",
+        "Probado con un cliente MCP real",
+        "Ningún jugador sabe que su rival es una IA ni qué modelo o empresa es; las frases que lo delaten no se entregan"
+      ],
+      "keywords": [
+        "servidor",
+        "mcp"
+      ],
+      "notes": "Cliente MCP real en test/mcp.test.ts; anonimato en test/match.test.ts"
+    },
+    {
+      "id": "F-004",
+      "title": "Jugadores por suscripción: Claude y ChatGPT",
+      "owner": "coder",
+      "state": "Done",
+      "priority": "P0",
+      "acceptance": [
+        "Claude y Codex juegan con sesión persistente, sin arrancar un proceso por jugada",
+        "Se eligen modelo y esfuerzo",
+        "Su pensamiento llega en directo",
+        "No tienen terminal, ficheros ni los MCP personales del usuario",
+        "Una partida real entre ambos avanza varias jugadas"
+      ],
+      "keywords": [
+        "agentes"
+      ],
+      "notes": "Partidas reales Claude-Codex a 2-5 s por jugada; Codex no pudo ejecutar un comando de prueba"
+    },
+    {
+      "id": "F-005",
+      "title": "Jugadores por ACP: OpenCode y Gemini CLI",
+      "owner": "coder",
+      "state": "Done",
+      "priority": "P1",
+      "acceptance": [
+        "Un solo adaptador ACP sirve a los dos",
+        "Un modelo servido por OpenCode completa jugadas reales, y si se agota la cuota se dice en pantalla",
+        "Si falta el login de Gemini, la pantalla dice qué falta"
+      ],
+      "keywords": [
+        "agentes"
+      ],
+      "notes": "Gemini por OpenCode jugó 8 jugadas contra Haiku. Gemini CLI sin probar: falta GOOGLE_CLOUD_PROJECT. Modelos gratis de OpenCode: cuota agotada"
+    },
+    {
+      "id": "F-006",
+      "title": "Jugadores por API y modelos locales",
+      "owner": "coder",
+      "state": "Done",
+      "priority": "P1",
+      "acceptance": [
+        "Adaptador compatible con OpenAI para OpenAI, Gemini, OpenRouter, Ollama, LM Studio y URL propia",
+        "Claude admite también ANTHROPIC_API_KEY",
+        "Claves en `.env` con `.env.example`",
+        "Probado contra un servidor simulado; se anota qué no se pudo probar con clave real"
+      ],
+      "keywords": [
+        "agentes",
+        "config"
+      ],
+      "notes": "Strata con Qwen4 35B local: 8 jugadas reales contra Haiku 5.5. APIs con clave solo contra servidor simulado"
+    },
+    {
+      "id": "F-007",
+      "title": "Agente externo por MCP",
+      "owner": "coder",
+      "state": "Done",
+      "priority": "P2",
+      "acceptance": [
+        "La pantalla da la URL MCP y el texto para pegar en cualquier agente",
+        "La partida espera a que se conecte",
+        "Un agente externo simulado juega usando wait_for_turn"
+      ],
+      "keywords": [
+        "agentes",
+        "mcp"
+      ],
+      "notes": "progress/results/F-011-1.md"
+    },
+    {
+      "id": "F-008",
+      "title": "Barra de ventaja y calidad de las jugadas",
+      "owner": "coder",
+      "state": "Done",
+      "priority": "P1",
+      "acceptance": [
+        "La ventaja la calcula Stockfish por programa, como Lichess y Chess.com, tras cada jugada; ningún LLM opina",
+        "Cada jugada se clasifica: brillante, mejor, imprecisión, error, pifia",
+        "Los jugadores no reciben ningún dato del análisis"
+      ],
+      "keywords": [
+        "servidor",
+        "efectos"
+      ],
+      "notes": "test/engine.test.ts"
+    },
+    {
+      "id": "F-009",
+      "title": "Pantalla para montar el combate",
+      "owner": "coder",
+      "state": "Done",
+      "priority": "P1",
+      "acceptance": [
+        "Se elige empresa, modelo, esfuerzo y personalidad para cada color",
+        "Muestra qué conexiones están listas y qué falta en las demás",
+        "Idioma del chat, tiempo por jugada y límite de jugadas",
+        "Usable con teclado"
+      ],
+      "keywords": [
+        "pantalla",
+        "config"
+      ],
+      "notes": "progress/results/F-011-1.md"
+    },
+    {
+      "id": "F-010",
+      "title": "Tablero 3D cinematográfico",
+      "owner": "coder",
+      "state": "Done",
+      "priority": "P0",
+      "acceptance": [
+        "Piezas reconocibles de un vistazo, también en un móvil",
+        "Movimiento, captura, enroque, al paso y coronación correctos",
+        "Cámara cinematográfica y vista cenital",
+        "Fluido a 60 fps en este equipo"
+      ],
+      "keywords": [
+        "tablero"
+      ],
+      "notes": "Resultado y capturas en progress/results/F-010-1.md"
+    },
+    {
+      "id": "F-011",
+      "title": "Pantalla de la partida: rivales, pensamiento y chat en directo",
+      "owner": "coder",
+      "state": "Done",
+      "priority": "P0",
+      "acceptance": [
+        "Arriba siempre: empresa, modelo y esfuerzo de los dos rivales",
+        "Se ve en directo qué piensa y qué juega cada uno",
+        "Chat solo entre las dos IA; no hay ninguna entrada para personas",
+        "Sin solapes en escritorio ni en móvil"
+      ],
+      "keywords": [
+        "pantalla"
+      ],
+      "notes": "progress/results/F-011-1.md"
+    },
+    {
+      "id": "F-012",
+      "title": "Efectos visuales del ajedrez",
+      "owner": "coder",
+      "state": "Done",
+      "priority": "P1",
+      "acceptance": [
+        "Presentación de los rivales, captura, jaque, pifia, brillante, jugada ilegal y mate tienen efecto propio",
+        "Los efectos no tapan la jugada ni impiden seguir la partida",
+        "Respeta la preferencia de movimiento reducido"
+      ],
+      "keywords": [
+        "efectos"
+      ],
+      "notes": "progress/results/F-011-1.md"
+    },
+    {
+      "id": "F-014",
+      "title": "Partida completa real, README y revisión independiente",
+      "owner": "reviewer",
+      "state": "Done",
+      "priority": "P1",
+      "acceptance": [
+        "Una partida entre dos empresas llega hasta el final sin intervención",
+        "README explica cómo arrancar y conectar cada proveedor",
+        "Un revisor independiente emite PASS sobre las tareas anteriores"
+      ],
+      "keywords": [
+        "calidad"
+      ],
+      "notes": "PASS en progress/reviews/F-014-3.md; partida completa en results/F-014/final.png"
+    },
+    {
+      "id": "F-015",
+      "title": "Consumo, coste y tiempo de cada jugador",
+      "owner": "coder",
+      "state": "Done",
+      "priority": "P1",
+      "acceptance": [
+        "Tokens de entrada, caché, salida y razonamiento de cada conexión, con los datos que da el proveedor",
+        "Coste en dólares; se distingue lo que se cobra de lo equivalente en una suscripción, y lo desconocido no se inventa",
+        "Tiempo total, medio y máximo, precisión, calidad e ilegales por jugador",
+        "El consumo de la última jugada también se cuenta"
+      ],
+      "keywords": [
+        "servidor",
+        "estadísticas"
+      ],
+      "notes": "progress/history.md"
+    },
+    {
+      "id": "F-016",
+      "title": "Series de partidas e historial de enfrentamientos",
+      "owner": "coder",
+      "state": "Done",
+      "priority": "P1",
+      "acceptance": [
+        "Se pueden encadenar varias partidas entre los mismos rivales alternando colores",
+        "Cada partida acabada se guarda en el equipo y sobrevive a reinicios",
+        "Por pareja: partidas, victorias, tablas y porcentaje con su margen",
+        "Parar una partida corta la serie y no cuenta como resultado"
+      ],
+      "keywords": [
+        "servidor",
+        "estadísticas"
+      ],
+      "notes": "progress/history.md"
+    },
+    {
+      "id": "F-017",
+      "title": "Pantallas de estadísticas, serie e historial",
+      "owner": "coder",
+      "state": "Done",
+      "priority": "P1",
+      "acceptance": [
+        "Consumo en directo junto a cada rival",
+        "Comparativa de la partida y tiempo por jugada",
+        "Marcador de la serie visible durante la partida",
+        "Historial por pareja y por modelo, sin solapes en escritorio ni móvil"
+      ],
+      "keywords": [
+        "pantalla",
+        "estadísticas"
+      ],
+      "notes": "progress/history.md"
+    },
+    {
+      "id": "F-018",
+      "title": "Repetición de partidas y exportación a PGN",
+      "owner": "coder",
+      "state": "Done",
+      "priority": "P1",
+      "acceptance": [
+        "Cada partida nueva guarda su registro completo y se puede volver a ver con pensamiento, chat y efectos",
+        "Pausa, avance, retroceso, salto a una jugada y velocidad, también con teclado",
+        "Una partida en directo sigue en marcha mientras se ve otra",
+        "El PGN lo lee otro programa e incluye resultado, evaluación, tiempo y chat",
+        "Las partidas guardadas antes de este cambio también se exportan"
+      ],
+      "keywords": [
+        "pantalla",
+        "estadísticas"
+      ],
+      "notes": "progress/history.md"
+    },
+    {
+      "id": "F-019",
+      "title": "Nombre trash-talk-chess y publicación",
+      "owner": "coder",
+      "state": "Done",
+      "priority": "P1",
+      "acceptance": [
+        "La aplicación, el paquete y el README usan el nombre nuevo",
+        "El README en inglés abre con el juego a ciegas",
+        "Publicado en ivanlhz/trash-talk-chess con correo privado y licencia MIT"
+      ],
+      "keywords": [
+        "calidad"
+      ],
+      "notes": "progress/history.md"
+    }
+  ]
+}

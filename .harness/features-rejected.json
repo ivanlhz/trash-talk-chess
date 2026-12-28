@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "features": [
+    {
+      "id": "F-013",
+      "title": "Repetición y grabación para redes",
+      "owner": "coder",
+      "state": "Rejected",
+      "priority": "P1",
+      "acceptance": [
+        "Repite cualquier partida guardada sin las esperas y con velocidad ajustable",
+        "Graba la retransmisión con audio a un fichero de vídeo",
+        "Exporta PGN",
+        "Modo limpio para OBS"
+      ],
+      "keywords": [
+        "vídeo"
+      ],
+      "notes": "",
+      "rejected_in": "2026-12-28",
+      "rejected_reason": "El usuario lo descartó: el objetivo es el ajedrez con diseño atractivo, no herramientas de vídeo."
+    }
+  ]
+}
