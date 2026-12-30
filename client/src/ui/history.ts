@@ -1,16 +1,20 @@
-import { ELO_MIN_GAMES, type Elo } from '../../../shared/elo.ts'
-import type { Duel, History, PlayedGame, Rival, Totals } from '../../../shared/history.ts'
-import type { EndReason } from '../../../shared/types.ts'
+import { rivalKey, type Duel, type History, type PlayedGame, type Rival, type Totals } from '../../../shared/history.ts'
+import type { Color, EndReason } from '../../../shared/types.ts'
 import { resolveAccents } from './color.ts'
-import { fill, h } from './dom.ts'
-import { downloadGame, watchGame } from './games.ts'
-import { amount, dollars, duration, percent } from './numbers.ts'
-import { effortLabel, posterName } from './texts.ts'
+import { fill, h, reducedMotion } from './dom.ts'
+import { effortIcon } from './effort.ts'
+import { openRanking } from './ranking.ts'
+import { openHall, type Loaded } from './hall.ts'
+import { canRematch, downloadGame, rematchGame, watchGame } from './games.ts'
+import { amount, atLeast, dollars, duration, jointCost, percent } from './numbers.ts'
+import { effortLabel } from './labels.ts'
+import { figure, posterName } from './texts.ts'
 
 const REASONS: Record<EndReason, string> = {
   checkmate: 'por mate', stalemate: 'por ahogado', repetition: 'por repetición', fifty: 'por la regla de 50', material: 'por falta de piezas',
   resign: 'por abandono', time: 'por tiempo', illegal: 'por ilegales', silence: 'por no mover', judges: 'por los jueces', stopped: 'paradas',
 }
+/** Datos que se comparan en cada cara a cara. */
 const COLUMNS: [string, (t: Totals) => string][] = [
   ['Precisión', (t) => percent(t.accuracy)],
   ['Por jugada', (t) => duration(t.msPerMove)],
@@ -21,6 +25,9 @@ const COLUMNS: [string, (t: Totals) => string][] = [
 const games = (n: number) => (n === 1 ? '1 partida' : `${n} partidas`)
 const effort = (r: Rival) => (r.effort ? `Esfuerzo ${effortLabel(r.effort).toLowerCase()}` : r.company)
 
+/** Un solo dato que falte en cualquiera de los dos deja la suma en un mínimo. */
+const duelCost = ({ totalsA, totalsB }: Duel) => jointCost([totalsA.cost, totalsB.cost, ...(totalsA.unpriced + totalsB.unpriced ? [null] : [])])
+
 function duelCard(duel: Duel): HTMLElement {
   const { a, b, winsA, draws, winsB } = duel
   const [nameA, nameB] = [posterName(a.label), posterName(b.label)]
@@ -29,10 +36,10 @@ function duelCard(duel: Duel): HTMLElement {
   const piece = (n: number, kind: string, label: string) => (n ? h('span', { class: `share-${kind}`, style: `flex-grow:${n}`, title: `${label}: ${n}` }) : null)
   const round = Math.round
   return h('article', { class: 'duel', style: `--w:${accents.w};--b:${accents.b}` },
-    h('header', { class: 'duel-head' },
-      h('h3', { class: 'duel-a' }, nameA, h('small', {}, mirror ? 'Con blancas' : effort(a))),
-      h('p', { class: 'duel-score', 'aria-label': `${nameA} ${winsA}, tablas ${draws}, ${nameB} ${winsB}` }, h('span', {}, winsA), h('span', { class: 'duel-draws' }, draws === 1 ? '1 tabla' : `${draws} tablas`), h('span', {}, winsB)),
-      h('h3', { class: 'duel-b' }, nameB, h('small', {}, mirror ? 'Con negras' : effort(b)))),
+    h('header', { class: 'bout' },
+      h('div', { class: 'bout-side bout-w' }, h('h3', {}, nameA, effortIcon(a.effort)), h('small', {}, mirror ? 'Con blancas' : effort(a))),
+      h('p', { class: 'bout-score', 'aria-label': `${nameA} ${winsA}, tablas ${draws}, ${nameB} ${winsB}` }, h('strong', {}, h('span', { class: 'odds-w' }, winsA), h('span', { class: 'odds-b' }, winsB)), h('small', {}, draws === 1 ? '1 tabla' : `${draws} tablas`)),
+      h('div', { class: 'bout-side bout-b' }, h('h3', {}, nameB, effortIcon(b.effort)), h('small', {}, mirror ? 'Con negras' : effort(b)))),
     h('div', { class: 'share', 'aria-hidden': 'true' }, piece(winsA, 'a', `Gana ${nameA}`), piece(draws, 'draw', 'Tablas'), piece(winsB, 'b', `Gana ${nameB}`)),
     mirror
       ? h('p', {}, `${games(duel.games)} contra sí mismo.`)
@@ -40,90 +47,109 @@ function duelCard(duel: Duel): HTMLElement {
         h('span', { class: 'duel-margin' }, `Si jugaran muchas más, lo probable es que quede entre el ${round(duel.low)} % y el ${round(duel.high)} %.`)),
     h('table', { class: 'figures' },
       h('thead', {}, h('tr', {}, h('td', {}), ...COLUMNS.map(([label]) => h('th', { scope: 'col' }, label)))),
-      h('tbody', {}, ...([[nameA, duel.totalsA, 'w'], [nameB, duel.totalsB, 'b']] as const).map(([name, t, c]) =>
-        h('tr', {}, h('th', { scope: 'row' }, h('span', { class: `key key-${c}` }, name)), ...COLUMNS.map(([, value]) => h('td', {}, value(t))))))),
-    h('p', { class: 'duel-reasons' }, `Terminaron: ${Object.entries(duel.reasons).sort((x, y) => y[1] - x[1]).map(([reason, n]) => `${n} ${REASONS[reason as EndReason]}`).join(', ')}.`))
+      h('tbody', {}, ...([[nameA, duel.totalsA, 'w', a], [nameB, duel.totalsB, 'b', b]] as const).map(([name, t, c, rival]) =>
+        h('tr', {}, h('th', { scope: 'row' }, h('span', { class: `key key-${c}` }, name), effortIcon(rival.effort)), ...COLUMNS.map(([, value]) => h('td', {}, value(t))))))),
+    h('p', { class: 'duel-reasons' }, `Coste de todas sus partidas: ${duelCost(duel)}. `,
+      `Terminaron: ${Object.entries(duel.reasons).sort((x, y) => y[1] - x[1]).map(([reason, n]) => `${n} ${REASONS[reason as EndReason]}`).join(', ')}.`))
 }
 
-/** A decenas: afinar más daría una precisión que no hay. */
-const tens = (n: number) => Math.round(n / 10) * 10
-
-const shownElos = (rivals: History['rivals']) => rivals.flatMap((r) => (r.elo && r.elo.games >= ELO_MIN_GAMES ? [r.elo] : []))
-const shownGroups = (rivals: History['rivals']) => [...new Set(shownElos(rivals).map((e) => e.group))]
-
-function eloCell(elo: Elo | null, groups: number[]): HTMLElement {
-  const missing = ELO_MIN_GAMES - (elo?.games ?? 0)
-  if (!elo || missing > 0) return h('td', { class: 'elo-missing' }, missing === 1 ? 'Falta 1 partida' : `Faltan ${missing} partidas`)
-  return h('td', { class: 'elo' }, `${tens(elo.rating)} ± ${tens(elo.margin)}`, groups.length > 1 && h('small', {}, `Grupo ${groups.indexOf(elo.group) + 1}`))
-}
-
-function eloNotes(rivals: History['rivals']): HTMLElement[] {
-  return [
-    h('p', {}, `El ELO relativo compara solo a los modelos que han jugado aquí: 1500 es la media y no equivale al de Lichess o chess.com. El valor real estará casi siempre dentro del margen (±). Hacen falta ${ELO_MIN_GAMES} partidas contra otros modelos.`),
-    ...(shownElos(rivals).some((e) => e.sweep) ? [h('p', {}, 'Si un modelo lo gana o lo pierde todo, su ELO es una estimación prudente: la distancia real puede ser mayor.')] : []),
-    ...(shownGroups(rivals).length > 1 ? [h('p', {}, 'Los ELO de grupos distintos no se pueden comparar: esos modelos aún no tienen rivales en común.')] : []),
-  ]
-}
-
-function rivalTable(rivals: History['rivals']): HTMLElement {
-  const groups = shownGroups(rivals)
-  return h('table', { class: 'figures figures-rivals' },
-    h('thead', {}, h('tr', {}, ...['Modelo', 'Partidas', 'Gana', 'Tablas', 'Pierde', 'ELO relativo', ...COLUMNS.map(([label]) => label), 'Coste total'].map((label) => h('th', { scope: 'col' }, label)))),
-    h('tbody', {}, ...rivals.map((r) => h('tr', {},
-      h('th', { scope: 'row' }, posterName(r.label), h('small', {}, effort(r))),
-      ...[r.games, r.wins, r.draws, r.losses].map((n) => h('td', {}, n)), eloCell(r.elo, groups), ...COLUMNS.map(([, value]) => h('td', {}, value(r))), h('td', {}, dollars(r.cost))))))
-}
-
-const RECENT = 5
+const PAGE = 12
 const when = new Intl.DateTimeFormat('es', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
 
-/** Partidas sueltas, de la más reciente a la más antigua. */
-function gameList(played: PlayedGame[]): HTMLElement {
-  const list = h('ol', { class: 'games' })
-  const act = (label: string, name: string, work: () => Promise<void>) => {
-    const button = h('button', { type: 'button', class: 'link', 'aria-label': name, onclick: () => void work().catch(() => { button.textContent = 'No disponible' }) }, label)
+/** Cartel de una partida acabada, con todo lo que se puede hacer con ella. */
+function gameCard(game: PlayedGame, rematch: boolean): HTMLElement {
+  const [white, black] = [posterName(game.white.modelLabel), posterName(game.black.modelLabel)]
+  const title = `${white} contra ${black}`
+  const accents = resolveAccents(game.white.accent, game.black.accent)
+  const moves = Math.ceil(game.san.length / 2)
+  const act = (kind: string, label: string, name: string, work: () => Promise<void> | void) => {
+    const button = h('button', { type: 'button', class: kind, 'aria-label': name, onclick: async () => { try { await work() } catch { button.textContent = 'No disponible' } } }, label)
     return button
   }
-  const row = (game: PlayedGame) => {
-    const [white, black] = [posterName(game.white.modelLabel), posterName(game.black.modelLabel)]
-    const title = `${white} contra ${black}`
-    const result = game.winner === null ? 'Tablas' : `Gana ${game.winner === 'w' ? white : black}`
-    const moves = Math.ceil(game.san.length / 2)
-    return h('li', {}, h('p', { class: 'games-title' }, title),
-      h('p', { class: 'games-detail' }, `${result} ${REASONS[game.reason]}, ${moves === 1 ? '1 jugada' : `${moves} jugadas`}. ${when.format(new Date(game.date))}`),
-      h('div', { class: 'games-actions' },
-        game.replay && act('Ver repetición', `Ver la repetición de ${title}`, () => watchGame(game.id)),
-        act('PGN', `Descargar el PGN de ${title}`, () => downloadGame(game))))
-  }
-  fill(list, ...played.slice(0, RECENT).map(row))
-  if (played.length <= RECENT) return list
-  const more = h('button', { type: 'button', class: 'link', onclick: () => { list.append(...played.slice(RECENT).map(row)); more.remove() } }, `Ver las ${played.length} partidas`)
-  return h('div', {}, list, more)
+  const side = (c: Color, name: string) => h('div', { class: `bout-side bout-${c}`, 'data-lost': game.winner !== null && game.winner !== c },
+    h('h3', {}, name, effortIcon((c === 'w' ? game.white : game.black).effort)), h('small', {}, h('span', { class: 'fig', 'aria-hidden': 'true' }, figure('K', c)), ` ${game.cost[c] === null ? 'Coste sin datos' : dollars(game.cost[c])}`))
+  return h('li', { class: 'game', style: `--w:${accents.w};--b:${accents.b}` },
+    h('div', { class: 'bout' }, side('w', white),
+      h('p', { class: 'bout-score' }, h('strong', {}, ...(game.winner === null ? ['½ ½'] : [h('span', { class: 'odds-w' }, game.winner === 'w' ? 1 : 0), h('span', { class: 'odds-b' }, game.winner === 'b' ? 1 : 0)])), h('small', {}, REASONS[game.reason])),
+      side('b', black)),
+    h('div', { class: 'game-foot' },
+      h('p', {}, h('b', { class: 'game-cost' }, jointCost([game.cost.w, game.cost.b])), ` en ${moves === 1 ? '1 jugada' : `${moves} jugadas`}. ${when.format(new Date(game.date))}`),
+      game.replay && act('go go-small', '▶ Ver partida', `Ver la partida ${title}`, () => watchGame(game.id)),
+      rematch && act('go go-small go-ghost', 'Revancha', `Preparar la revancha de ${title}`, () => rematchGame(game)),
+      act('link', 'PGN', `Descargar el PGN de ${title}`, () => downloadGame(game))))
 }
 
-export function openHistory(): void {
-  const body = h('div', { class: 'data-body' }, h('p', { role: 'status' }, 'Leyendo el historial'))
-  const dialog = h('dialog', { class: 'data', 'aria-label': 'Historial' },
-    h('header', { class: 'data-head' }, h('h2', {}, 'Historial'), h('button', { type: 'button', class: 'link', onclick: () => dialog.close() }, 'Cerrar')), body)
-  dialog.addEventListener('close', () => dialog.remove())
-  document.body.append(dialog)
-  dialog.showModal()
-  const load = async () => {
-    try {
-      const response = await fetch('/api/history')
-      if (!response.ok) throw new Error(String(response.status))
-      const history = await response.json() as History & { played: PlayedGame[] }
-      if (!history.games) { fill(body, h('p', { class: 'data-empty' }, 'Aún no hay partidas acabadas. Juega una, o una serie de diez, y aquí verás quién gana a quién.')); return }
-      fill(body,
-        h('h3', { class: 'data-title' }, 'Últimas partidas'), gameList(history.played),
-        h('h3', { class: 'data-title' }, 'Cara a cara'), ...history.duels.map(duelCard),
-        h('h3', { class: 'data-title' }, 'Por modelo'), h('div', { class: 'figures-scroll', tabindex: '0', role: 'group', 'aria-label': 'Datos por modelo' }, rivalTable(history.rivals)),
-        h('div', { class: 'data-notes' }, ...eloNotes(history.rivals),
-          h('p', {}, 'El mismo modelo con otro esfuerzo cuenta como otro rival. Las tablas valen medio punto. Las partidas que paras tú no cuentan.'),
-          h('p', {}, 'El coste es a precio de API. Con una suscripción es orientativo, no un cargo.')))
-    } catch {
-      fill(body, h('p', { role: 'alert' }, 'No se ha podido leer el historial.'), h('button', { type: 'button', class: 'go go-small', onclick: () => void load() }, 'Reintentar'))
-    }
+/** Todas las partidas, de la más reciente a la más antigua. */
+function gameList(played: PlayedGame[], rivals: History['rivals']): HTMLElement[] {
+  const list = h('ol', { class: 'games' })
+  const rematch = canRematch()
+  const more = h('button', { type: 'button', class: 'go go-small go-ghost', onclick: () => show(PAGE) })
+  let chosen = played
+  let shown = 0
+  const show = (count: number) => {
+    const from = shown
+    const focused = document.activeElement === more
+    list.append(...chosen.slice(shown, shown + count).map((game) => gameCard(game, rematch)))
+    shown = Math.min(chosen.length, shown + count)
+    more.hidden = shown >= chosen.length
+    more.textContent = `Ver más. Quedan ${chosen.length - shown}`
+    // Con el botón se iría también el foco del teclado.
+    if (more.hidden && focused) list.children[from]?.querySelector('button')?.focus()
   }
-  void load()
+  const pick = h('select', { class: 'games-pick', 'aria-label': 'Ver las partidas de', onchange: () => {
+    chosen = played.filter((game) => !pick.value || [game.white, game.black].some((p) => rivalKey(p) === pick.value))
+    shown = 0
+    fill(list)
+    show(PAGE)
+  } }, h('option', { value: '' }, 'Todos los modelos'), ...rivals.map((r) => h('option', { value: r.key }, `${posterName(r.label)}${r.effort ? `, ${effort(r).toLowerCase()}` : ''} (${r.games})`)))
+  show(PAGE)
+  return [pick, ...(rematch ? [] : [h('p', { class: 'games-busy' }, 'Hay un duelo en marcha: la revancha estará disponible cuando termine.')]), list, more]
+}
+
+/** Cifra grande que sube hasta su valor. */
+function counter(label: string, value: number | null, format: (n: number) => string, missing = 0): HTMLElement {
+  const number = h('dd', {}, atLeast(value, missing, format))
+  if (!reducedMotion.matches && value) {
+    const begun = performance.now()
+    const tick = (now: number) => {
+      const k = Math.min(1, Math.max(0, now - begun) / 900)
+      number.textContent = atLeast(k === 1 ? value : value * (1 - (1 - k) ** 3), missing, format)
+      if (k < 1) requestAnimationFrame(tick)
+    }
+    requestAnimationFrame(tick)
+  }
+  return h('div', {}, h('dt', {}, label), number)
+}
+
+const TABS: [string, (history: Loaded) => HTMLElement[]][] = [
+  ['Partidas', (history) => gameList(history.played, history.rivals)],
+  ['Cara a cara', (history) => history.duels.map(duelCard)],
+]
+
+export function openHistory(): void {
+  openHall('Historial', ['Clasificación', openRanking], (history) => {
+    const panel = h('div', { class: 'hall-panel', role: 'tabpanel', id: 'hall-panel' })
+    const tabs = TABS.map(([label], i) => h('button', { type: 'button', role: 'tab', 'aria-controls': 'hall-panel', onclick: () => open(i) }, label))
+    const open = (index: number) => {
+      tabs.forEach((tab, i) => { tab.setAttribute('aria-selected', String(i === index)); tab.tabIndex = i === index ? 0 : -1 })
+      panel.setAttribute('aria-label', TABS[index]![0])
+      panel.parentElement?.scrollTo({ top: 0 })
+      fill(panel, ...TABS[index]![1](history))
+    }
+    const bar = h('div', { class: 'hall-tabs', role: 'tablist', 'aria-label': 'Historial', onkeydown: (event: KeyboardEvent) => {
+      const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key]
+      if (!step) return
+      event.preventDefault()
+      const next = (tabs.indexOf(document.activeElement as HTMLButtonElement) + step + tabs.length) % tabs.length
+      tabs[next]!.focus()
+      open(next)
+    } }, ...tabs)
+    open(0)
+    const all = (key: 'cost' | 'tokens') => { const known = history.rivals.flatMap((r) => r[key] ?? []); return known.length ? known.reduce((a, b) => a + b, 0) : null }
+    const missing = (key: 'unpriced' | 'uncounted') => history.rivals.reduce((n, r) => n + r[key], 0)
+    return [
+      h('dl', { class: 'hall-totals' }, counter('Partidas', history.games, (n) => String(Math.round(n))), counter('Modelos', history.rivals.length, (n) => String(Math.round(n))), counter('Coste total', all('cost'), dollars, missing('unpriced')), counter('Tokens', all('tokens'), amount, missing('uncounted'))),
+      bar, panel, h('p', { class: 'data-notes' }, 'Los costes son a precio de API. Con una suscripción son orientativos, no un cargo.'),
+    ]
+  })
 }

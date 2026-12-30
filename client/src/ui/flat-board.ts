@@ -30,7 +30,7 @@ export function createFlatBoard({ container }: BoardOptions): Board {
     setAccents() {},
     setPosition,
     async intro() {},
-    async playMove(move: MoveEvent) { setPosition(move.fen, move); await sleep(350) },
+    async playMove(move: MoveEvent, onLand?: () => void) { setPosition(move.fen, move); onLand?.(); await sleep(350) },
     showQuality() {}, showIllegal() {}, setThinking() {},
     async finish() {},
     setView() {},

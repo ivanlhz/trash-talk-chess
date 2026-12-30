@@ -1,6 +1,6 @@
 import type { PlayedGame } from '../../../shared/history.ts'
 import { pgnGame, pgnName, toPgn, type PgnGame } from '../../../shared/pgn.ts'
-import type { LoggedEvent } from '../../../shared/types.ts'
+import type { LoggedEvent, PlayerConfig } from '../../../shared/types.ts'
 import { h } from './dom.ts'
 
 async function fetchLog(id: string): Promise<LoggedEvent[]> {
@@ -33,9 +33,14 @@ type Watcher = (events: LoggedEvent[]) => void
 let watcher: Watcher = () => {}
 export const onWatch = (next: Watcher): void => { watcher = next }
 
-/** Abre la repetición y cierra los paneles que hubiera encima. */
-export function watch(events: LoggedEvent[]): void {
-  document.querySelectorAll('dialog').forEach((dialog) => dialog.close())
-  watcher(events)
-}
+export const closePanels = (): void => { for (const dialog of document.querySelectorAll('dialog')) dialog.close() }
+
+/** Abre la repetición; quien la pinta cierra antes los paneles que hubiera encima. */
+export const watch = (events: LoggedEvent[]): void => watcher(events)
+/** Volver a enfrentar a dos rivales. `ready` es falso mientras hay una partida en marcha: empezar otra la cortaría. */
+export interface Rematch { ready(): boolean; go(white: PlayerConfig, black: PlayerConfig): void }
+let rematch: Rematch = { ready: () => false, go: () => {} }
+export const onRematch = (next: Rematch): void => { rematch = next }
+export const canRematch = (): boolean => rematch.ready()
+export const rematchGame = ({ white, black }: PlayedGame): void => rematch.go(white, black)
 export const watchGame = async (id: string): Promise<void> => watch(await fetchLog(id))

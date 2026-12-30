@@ -57,4 +57,6 @@ test('la repetición pega el análisis a su jugada, quita las pausas y acorta la
   assert.equal(Math.round(tape.waits.slice(2, 4).reduce((a, b) => a + b)), 4000, 'veinte segundos pensando caben en cuatro')
   assert.equal(tape.waits[6], 1000)
   assert.equal(makeTape([]), null)
+  const late = makeTape([{ ...start, t: 0 }, turn(0, 'w', 1), { ...move, t: 2 } as LoggedEvent, { type: 'end', winner: 'b', reason: 'resign', t: 3 }, { type: 'usage', color: 'w', usage: { input: 1, cacheRead: 0, cacheWrite: 0, output: 1, reasoning: 0, cost: 1 }, t: 4 } as LoggedEvent])!
+  assert.equal(late.stops.at(-1), 5, 'la última parada llega al final aunque después venga el consumo')
 })

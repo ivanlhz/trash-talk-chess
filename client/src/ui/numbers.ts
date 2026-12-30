@@ -9,6 +9,14 @@ const tiny = new Intl.NumberFormat('es', { maximumSignificantDigits: 2 })
 export const amount = (n: number | null): string => (n === null ? NONE : compact.format(n))
 export const percent = (n: number | null): string => (n === null ? NONE : `${decimal.format(n)} %`)
 export const dollars = (n: number | null): string => (n === null ? NONE : n === 0 ? '0 $' : `${(n < 0.1 ? tiny : cents).format(n)} $`)
+/** Coste conjunto. Si falta el de alguien, lo conocido es solo un mínimo. */
+export function jointCost(costs: (number | null)[]): string {
+  const known = costs.filter((c) => c !== null)
+  return atLeast(known.length ? known.reduce((a, b) => a + b, 0) : null, costs.length - known.length, dollars)
+}
+/** Suma a la que le faltan `missing` datos: sin ninguno no se inventa un cero. */
+export const atLeast = (sum: number | null, missing: number, format: (n: number) => string): string =>
+  sum === null ? 'Sin datos' : missing ? `Al menos ${format(sum)}` : format(sum)
 export function duration(ms: number | null): string {
   if (ms === null) return NONE
   const seconds = ms / 1000

@@ -2,8 +2,7 @@ import { count, newTally, type MatchTally } from '../../../shared/stats.ts'
 import type { Color, GameEvent, LoggedEvent, MatchConfig, MoveEvent, PlayerInfo, Quality } from '../../../shared/types.ts'
 
 export interface Played { move: MoveEvent; quality: Quality | null; best: string | null }
-/** Una réplica de blancas y su respuesta: así se lee el pique de izquierda a derecha. */
-export interface Exchange { number: number; w: string[]; b: string[] }
+export interface Line { color: Color; text: string }
 
 export interface MatchState {
   players: Record<Color, PlayerInfo>
@@ -11,7 +10,7 @@ export interface MatchState {
   fen: string
   last: MoveEvent | null
   moves: Played[]
-  exchanges: Exchange[]
+  chat: Line[]
   think: Record<Color, string>
   plan: Record<Color, MoveEvent | null>
   taken: Record<Color, string[]>
@@ -34,20 +33,14 @@ export function begin(event: Extract<GameEvent, { type: 'start' }>): MatchState 
   count(tally, event)
   return {
     tally,
-    players: { w: event.white, b: event.black }, config: event.config, fen: event.fen, last: null, moves: [], exchanges: [],
+    players: { w: event.white, b: event.black }, config: event.config, fen: event.fen, last: null, moves: [], chat: [],
     think: { w: '', b: '' }, plan: { w: null, b: null }, taken: { w: [], b: [] }, win: 50, mate: null, active: null, turnAt: 0,
     spent: { w: null, b: null }, waiting: { w: false, b: false }, illegal: null, paused: null, end: null,
   }
 }
 
 function speak(state: MatchState, color: Color, text: string): void {
-  if (!text) return
-  let last = state.exchanges.at(-1)
-  if (!last || (color === 'w' && last.b.length)) {
-    last = { number: Math.floor((state.last?.ply ?? 0) / 2) + 1, w: [], b: [] }
-    state.exchanges.push(last)
-  }
-  last[color].push(text)
+  if (text) state.chat.push({ color, text })
 }
 
 /** Aplica un suceso al estado. No toca la pantalla: sirve igual en directo y al reconectar. */

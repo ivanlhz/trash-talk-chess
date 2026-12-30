@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { revealsIdentity } from '../server/prompts.ts'
+import { chatCue, revealsIdentity, TOPICS, type ChatLine } from '../server/prompts.ts'
 import { play, setup } from './helpers.ts'
 
 test('mate del loco: ganan las negras y el orden de turnos es correcto', async () => {
@@ -178,4 +178,35 @@ test('a quien sigue llamando a herramientas después de mover se le corta la res
   assert.ok(Date.now() - begun < 1500, 'no espera al bucle')
   assert.equal(of('end')[0]!.reason, 'resign')
   calls = 500
+})
+
+test('la charla va por turnos: uno pregunta, el otro responde, el primero reacciona y se cambian', async () => {
+  const cues: string[] = []
+  const lines = { ASK: '¿Playa o montaña?', ANSWER: 'Montaña.', REACT: 'Qué poco gusto.' }
+  const talk = (...moves: string[]) => async (ctx: { callTool(name: string, args: Record<string, unknown>): Promise<unknown> }, prompt: string) => {
+    const cue = /^Chat cue for "say": (ASK|ANSWER|REACT)/m.exec(prompt)![1] as keyof typeof lines
+    cues.push(cue)
+    await ctx.callTool('make_move', { move: moves.shift(), thought: 't', say: lines[cue] })
+  }
+  const { match } = setup({ w: talk('e4', 'Nf3', 'Bc4', 'd3'), b: talk('e5', 'Nc6', 'Nf6', 'd6') }, { maxMoves: 4 })
+  await match.run()
+  assert.deepEqual(cues, ['ASK', 'ANSWER', 'REACT', 'ASK', 'ANSWER', 'REACT', 'ASK', 'ANSWER'])
+})
+
+test('si una frase no se entrega, la charla sigue con otra pregunta', () => {
+  const chat: ChatLine[] = [{ color: 'w', text: '¿Té o café?' }]
+  assert.equal(chatCue(chat, 'w'), 'ASK')
+  assert.equal(chatCue([...chat, { color: 'b', text: 'Café.' }, { color: 'w', text: 'Bien.' }], 'b'), 'ASK')
+})
+
+test('hablar de máquinas de café o de la luna no delata a nadie', () => {
+  const names = ['GPT-6 Luna', 'GPT-6 Sol']
+  for (const line of ['La máquina de café, sin duda.', 'Viajar en una máquina del tiempo.', 'La luna, siempre la luna.', 'El sol y una siesta.', 'The coffee machine.']) assert.equal(revealsIdentity(line, names), false, line)
+  for (const line of ['Eres una máquina de ajedrez', 'Qué máquina', 'You are a machine', 'Hola, Luna', 'Ay, Sol', 'luna']) assert.equal(revealsIdentity(line, names), true, line)
+})
+
+test('los temas salen todos y ninguno choca con el filtro de identidad', () => {
+  assert.notEqual(TOPICS.length % 3, 0)
+  assert.equal(new Set(TOPICS).size, TOPICS.length)
+  for (const topic of TOPICS) assert.equal(revealsIdentity(topic), false, topic)
 })

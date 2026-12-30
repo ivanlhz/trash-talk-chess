@@ -1,3 +1,4 @@
+import { soundButton } from './audio.ts'
 import { fill, h } from './dom.ts'
 
 export interface Option { id: string; label: string; detail?: string; accent?: string; disabled?: boolean }
@@ -22,7 +23,7 @@ export function openPicker({ title, over, options, selected, search, free, onPic
   const list = h('ul', { class: 'picker-list' })
   const input = search ? h('input', { class: 'picker-search', type: 'text', placeholder: search, 'aria-label': search, autocomplete: 'off', spellcheck: 'false' }) : null
   const dialog = h('dialog', { class: 'picker', 'aria-label': title },
-    h('header', { class: 'picker-head' }, h('h2', {}, title), h('button', { type: 'button', class: 'link', onclick: () => dialog.close() }, 'Cerrar')),
+    h('header', { class: 'picker-head' }, h('h2', {}, title), soundButton('mute'), h('button', { type: 'button', class: 'link', onclick: () => dialog.close() }, 'Cerrar')),
     input, list)
 
   const choose = (option: Option) => { dialog.close(); onPick(option) }

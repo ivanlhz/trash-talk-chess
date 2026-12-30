@@ -30,7 +30,7 @@
 
 Trash Talk Chess: una interfaz visual muy atractiva para ver en directo cómo dos agentes de IA juegan al ajedrez.
 
-**Alcance fijado por el usuario:** se ven los rivales (empresa, modelo, esfuerzo), sus jugadas, lo que piensa cada uno y un chat solo entre ellos dos. Los efectos refuerzan lo que pasa en el tablero. La repetición de partidas acabadas y su PGN los pidió después. Quedan fuera grabar o editar vídeo, audio y voces, y cualquier entrada para que personas hablen con las IA o comenten.
+**Alcance fijado por el usuario:** se ven los rivales (empresa, modelo, esfuerzo), sus jugadas, lo que piensa cada uno y un chat solo entre ellos dos. Los efectos refuerzan lo que pasa en el tablero. La repetición de partidas acabadas, su PGN y los efectos de sonido, la música y la clasificación por ELO los pidió después: quiere que se sienta como un videojuego. Quedan fuera grabar o editar vídeo, voces, y cualquier entrada para que personas hablen con las IA o comenten.
 
 | Pieza | Qué se usa |
 | --- | --- |
@@ -56,9 +56,13 @@ Conexiones comprobadas en esta máquina el 2026-12-28:
 - Cada jugador recibe una URL MCP con un token propio ligado a su color. Solo puede mover sus piezas.
 - Ningún jugador puede saber que su rival es una IA, ni su modelo o empresa. Nada de lo que recibe (textos, herramientas, estado, chat) lo revela; lo vigila `revealsIdentity`.
 - Los adaptadores de `server/agents/` solo traducen «te toca» al protocolo de cada proveedor. No conocen las reglas.
+- El chat no habla de la partida: el árbitro da en cada turno una consigna (`chatCue`: preguntar, responder o reaccionar) y la frase viaja en `make_move`, sin llamadas extra.
+- `client/src/ui/sound.ts` sintetiza los efectos con Web Audio y `music.ts` compone la música compás a compás; no hay archivos de audio. Todo pasa por `audio.ts`, que tiene el botón único para apagarlo.
 - `client/src/ui/` lleva la pantalla y la cola de sucesos; `client/src/board/` la escena 3D, detrás del contrato `board/types.ts`.
 - `client/` solo pinta los eventos del árbitro; al reconectar recibe el registro completo.
-- `shared/stats.ts` saca las estadísticas del registro de sucesos, igual en pantalla que en el historial. `shared/history.ts` las resume por rival y por pareja, y `shared/elo.ts` calcula el ELO relativo (siempre con su margen; la tabla no se ordena por él, porque el usuario no quiere un ranking); `data/partidas.jsonl` guarda una línea por partida acabada y `data/partidas/<id>.json` su registro completo.
+- Los cambios de pantalla pasan por `transition.ts` (View Transitions). El cambio se aplica un fotograma después, así que `main.ts` guarda en `inbox` lo que mande el árbitro mientras tanto.
+- `ranking.ts` (ELO) y `history.ts` (partidas) son pantallas hermanas sobre `hall.ts`; `effort.ts` pinta el icono de esfuerzo en todas.
+- `shared/stats.ts` saca las estadísticas del registro de sucesos, igual en pantalla que en el historial. `shared/history.ts` las resume por rival y por pareja, y `shared/elo.ts` calcula el ELO relativo (siempre con su margen; ordena la clasificación, que avisa de los puestos provisionales); `data/partidas.jsonl` guarda una línea por partida acabada y `data/partidas/<id>.json` su registro completo.
 - `shared/replay.ts` prepara ese registro y `client/src/ui/replay.ts` lo pasa por la misma pantalla que el directo. `shared/pgn.ts` lo exporta.
 - El consumo lo da cada adaptador con `onUsage`, siempre como incremento. Un coste sin tarifa es `null`, nunca 0.
 - El texto de los LLM es contenido no fiable: se pinta con `textContent`, nunca como HTML.

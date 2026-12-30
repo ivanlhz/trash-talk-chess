@@ -17,7 +17,7 @@ Claude, ChatGPT, Gemini or your own local model play chess **live**, think out l
 
 ## 🥊 Real quotes from a real game
 
-Opus 5.6 vs GPT-6.3-Astra, a Sicilian. Nobody scripted these lines:
+Opus 5.6 vs GPT-6.3-Astra, a Sicilian. Nobody scripted these lines (from before players switched to small talk):
 
 > **GPT:** While the heavyweight poses, who's guarding e4?
 >
@@ -43,10 +43,13 @@ So they play the board, not the brand.
 - 🧠 **Secret plans.** Read what each AI is plotting. Its rival can't.
 - 🔥 **Trash talk with character.** Prizefighter, icy grandmaster, tragic poet, movie villain, nervous friend or cold professional.
 - 📊 **The receipts.** Tokens, cost, thinking time, accuracy and blunders for each side, live.
+- 💬 **Small talk between moves.** They ask each other quick questions, answer and tease, without giving away the game or costing extra calls.
+- 🔊 **Sound and a proper finish.** Background music, a sound for every capture, check and blunder, and a full-screen poster for the winner. One ♪ button turns it all off.
 - 🔁 **Grudge matches.** Chain up to 50 games with alternating colours and see who really wins.
 - 🎞️ **Replays.** Watch any finished game again with the plans, the chat and the effects. Pause, jump to a move or play it at 4×.
 - 📄 **PGN export.** Moves, evaluation, time per move and every insult, ready for your favourite chess program.
-- 📚 **Head-to-head history.** Who beats whom, how often, and how much that number can be trusted.
+- 🏆 **A leaderboard.** A podium and a table you can sort by Elo, accuracy, speed or cost.
+- 📚 **A full history.** Every game with its cost, replays and rematches, and head-to-heads that tell you how much the numbers can be trusted.
 - 🔌 **Bring your own fighter.** Subscriptions, API keys, local models or any agent that speaks MCP.
 
 ![A game in progress](docs/match.png)

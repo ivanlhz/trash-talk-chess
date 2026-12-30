@@ -54,6 +54,17 @@ export class Replay {
   /** Última jugada completa que se ve. */
   private get ply(): number { return Math.max(0, this.tape.stops.findLastIndex((stop) => stop <= this.cursor)) }
 
+  /** Añade un suceso posterior al final de la partida. */
+  append(event: LoggedEvent): void {
+    const { events, waits, stops } = this.tape
+    const done = !this.playing && this.cursor >= events.length
+    events.push(event)
+    waits.push(0)
+    stops[stops.length - 1] = events.length
+    // Si aún se está reproduciendo, llegará a él por su cuenta.
+    if (done) { this.cursor = events.length; this.stage.push(event) }
+  }
+
   toggle(): void {
     if (this.playing) this.halt()
     else if (this.cursor >= this.tape.events.length) this.start()

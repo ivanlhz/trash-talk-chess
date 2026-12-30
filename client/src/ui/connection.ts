@@ -1,7 +1,7 @@
 import type { LoggedEvent, SeriesInfo } from '../../../shared/types.ts'
 import type { Invite } from './match.ts'
 
-type Message = { kind: 'snapshot'; events: LoggedEvent[]; invites: Invite[]; now: number; series: SeriesInfo } | { kind: 'reset'; invites: Invite[]; series: SeriesInfo } | { kind: 'series'; series: SeriesInfo } | { kind: 'event'; event: LoggedEvent }
+export type Message = { kind: 'snapshot'; events: LoggedEvent[]; invites: Invite[]; now: number; series: SeriesInfo } | { kind: 'reset'; invites: Invite[]; series: SeriesInfo } | { kind: 'series'; series: SeriesInfo } | { kind: 'event'; event: LoggedEvent }
 
 /** Mantiene abierto el canal con el árbitro. Al volver, el registro completo llega solo. */
 export class Connection {

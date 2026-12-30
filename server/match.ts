@@ -3,7 +3,7 @@ import { Chess, type Move } from 'chess.js'
 import type { Color, EndReason, GameEvent, LoggedEvent, MatchConfig, PlayerInfo, Usage } from '../shared/types.ts'
 import type { Agent, AgentContext, ToolResult } from './agents/types.ts'
 import { classify, isSacrifice, moveAccuracy, winChance, type Score } from './engine.ts'
-import { describeState, revealsIdentity, systemPrompt, type ChatLine } from './prompts.ts'
+import { describeState, revealsIdentity, systemPrompt, TOPICS, type ChatLine } from './prompts.ts'
 
 export const MAX_ILLEGAL = 5
 const MAX_SILENT_TURNS = 3
@@ -45,6 +45,8 @@ export class Match {
   /** Respuesta aún abierta de cada jugador: puede seguir escribiendo tras mover. */
   private readonly busy: Record<Color, Promise<unknown>> = { w: Promise.resolve(), b: Promise.resolve() }
   private readonly chat: ChatLine[] = []
+  /** Barajados: cada partida empieza por otros temas. */
+  private readonly topics = TOPICS.map((topic) => ({ topic, order: Math.random() })).sort((a, b) => a.order - b.order).map(({ topic }) => topic)
   private readonly watchers = new Set<() => void>()
   private readonly connected: Record<Color, boolean> = { w: false, b: false }
   private thinkBuffer: Record<Color, string> = { w: '', b: '' }
@@ -181,7 +183,7 @@ export class Match {
   private state(color: Color): string {
     const left = this.config.moveSeconds && this.chess.turn() === color
       ? Math.max(0, Math.round(this.config.moveSeconds - this.elapsed() / 1000)) : null
-    return describeState(this.chess, color, this.chat, left)
+    return describeState(this.chess, color, this.chat, left, this.topics[this.chess.history().length % this.topics.length])
   }
 
   // ----------------------------------------------------------- herramientas
@@ -218,7 +220,7 @@ export class Match {
   private say(color: Color, args: Record<string, unknown>): ToolResult {
     const text = clean(args.text)
     if (!text) return fail('Empty message.')
-    if (this.reveals(text)) return fail('Not delivered: talk only about the game.')
+    if (this.reveals(text)) return fail('Not delivered: never mention who or what the players are.')
     if (++this.extraChat[color] > MAX_EXTRA_CHAT) return fail('Enough talking. Make your move.')
     this.chat.push({ color, text })
     this.emit({ type: 'chat', color, text })

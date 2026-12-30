@@ -1,13 +1,17 @@
 import type { Color, MatchConfig, PlayerConfig, ProviderInfo } from '../../../shared/types.ts'
+import { sound, soundButton } from './audio.ts'
+import { rematchPlayer, restore, usable, withModel, type SetupData } from './choice.ts'
 import { resolveAccents } from './color.ts'
 import { fill, h, post } from './dom.ts'
 import { fitName } from './fit.ts'
+import { effortIcon } from './effort.ts'
+import { openRanking } from './ranking.ts'
 import { openHistory } from './history.ts'
 import { openPicker } from './picker.ts'
 import type { Territory } from './territory.ts'
-import { effortLabel, figure, posterName, SIDE } from './texts.ts'
+import { effortLabel } from './labels.ts'
+import { figure, posterName, SIDE } from './texts.ts'
 
-interface SetupData { providers: ProviderInfo[]; personas: { id: string; label: string }[] }
 type Settings = Pick<MatchConfig, 'language' | 'moveSeconds' | 'maxMoves' | 'games'>
 
 const STORE = 'trash-talk-chess:duelo'
@@ -28,6 +32,9 @@ export class SetupView {
   private settings: Settings = { language: 'es', moveSeconds: 300, maxMoves: 60, games: 1 }
   private readonly corners: Record<Color, HTMLElement> = { w: h('section', { class: 'corner corner-w', 'aria-label': 'Esquina de las blancas' }), b: h('section', { class: 'corner corner-b', 'aria-label': 'Esquina de las negras' }) }
   private readonly notice = h('p', { class: 'setup-notice', role: 'alert' })
+  /** Rivales pedidos para una revancha, hasta comprobar con el árbitro si siguen disponibles. */
+  private wanted: Record<Color, PlayerConfig> | null = null
+  private warning = ''
   private readonly start = h('button', { type: 'submit', class: 'go' }, 'Empezar el duelo')
   private readonly form: HTMLFormElement
 
@@ -38,23 +45,32 @@ export class SetupView {
     new ResizeObserver(() => this.fit()).observe(this.root)
   }
 
+  /** Deja elegidos a los dos rivales de una partida anterior. */
+  prepare(white: PlayerConfig, black: PlayerConfig): void {
+    this.wanted = { w: white, b: black }
+    if (this.data) this.choose()
+  }
+
   async show(): Promise<void> {
+    sound.music('menu')
+    sound.tension(0)
     this.territory.setWin(50)
     this.territory.setThinking(null)
     if (this.data) { this.render(); void this.refresh(); return }
-    fill(this.root, h('div', { class: 'loading', role: 'status' },
+    fill(this.root, soundButton('mute sound-alone'), h('div', { class: 'loading', role: 'status' },
       h('p', { class: 'wordmark' }, 'Trash Talk Chess'), h('p', { class: 'loading-text' }, 'Buscando rivales en este equipo')))
     try {
       const response = await fetch('/api/setup')
       if (!response.ok) throw new Error(String(response.status))
       this.data = await response.json() as SetupData
     } catch {
-      fill(this.root, h('div', { class: 'loading', role: 'alert' },
+      fill(this.root, soundButton('mute sound-alone'), h('div', { class: 'loading', role: 'alert' },
         h('p', { class: 'wordmark' }, 'Trash Talk Chess'), h('p', { class: 'loading-text' }, 'El árbitro no responde. Comprueba que el servidor sigue abierto.'),
         h('button', { type: 'button', class: 'go', onclick: () => void this.show() }, 'Reintentar')))
       return
     }
     this.choose()
+    this.wanted = null
     this.render()
   }
 
@@ -64,7 +80,11 @@ export class SetupView {
       const response = await fetch('/api/setup')
       if (!response.ok) return
       this.data = await response.json() as SetupData
-      if (this.root.isConnected && !this.root.contains(document.activeElement)) this.render()
+      // Con un selector abierto, cambiar la conexión mezclaría la nueva con un modelo de la anterior.
+      if (!this.root.isConnected || this.root.contains(document.activeElement) || document.querySelector('dialog[open]')) return
+      if (this.wanted) this.choose()
+      this.wanted = null
+      this.render()
     } catch { /* se queda la lista anterior */ }
   }
 
@@ -74,35 +94,22 @@ export class SetupView {
 
   private pick(id: string, persona: string): PlayerConfig {
     const provider = this.provider(id)!
-    return this.withModel({ ...EMPTY, provider: id, persona }, provider.models[0])
-  }
-
-  /** Conserva el esfuerzo si el modelo nuevo también lo admite. */
-  private withModel(player: PlayerConfig, model?: { id: string; label: string; efforts?: string[] }): PlayerConfig {
-    const efforts = model?.efforts ?? []
-    const effort = efforts.includes(player.effort) ? player.effort : efforts.includes('medium') ? 'medium' : efforts[0] ?? ''
-    return { ...player, model: model?.id ?? '', modelLabel: model?.label ?? '', effort }
+    return withModel({ ...EMPTY, provider: id, persona }, provider.models[0])
   }
 
   private choose(): void {
     const { providers, personas } = this.data!
     const saved = remembered()
-    const usable = (id?: string) => { const p = this.provider(id ?? ''); return p && p.status !== 'needs' ? p : undefined }
-    const restore = (player: PlayerConfig | undefined): PlayerConfig | null => {
-      const provider = usable(player?.provider)
-      if (!provider || !player?.model) return null
-      const known = provider.models.find((m) => m.id === player.model)
-      if (!known && !provider.freeModel) return null
-      const persona = personas.some((p) => p.id === player.persona) ? player.persona : personas[0]!.id
-      return this.withModel({ ...player, persona }, known ?? { id: player.model, label: player.modelLabel || player.model })
-    }
     const ready = providers.filter((p) => p.status === 'ready' && p.id !== 'sparring').map((p) => p.id)
-    const white = usable('claude')?.id ?? ready[0] ?? 'sparring'
-    const black = usable('codex')?.id ?? ready.find((id) => id !== white) ?? 'sparring'
-    this.players = {
-      w: restore(saved.white) ?? this.pick(white, personas[0]!.id),
-      b: restore(saved.black) ?? this.pick(black, (personas[1] ?? personas[0]!).id),
-    }
+    const white = usable(this.data!, 'claude')?.id ?? ready[0] ?? 'sparring'
+    const black = usable(this.data!, 'codex')?.id ?? ready.find((id) => id !== white) ?? 'sparring'
+    const usual = { w: this.pick(white, personas[0]!.id), b: this.pick(black, (personas[1] ?? personas[0]!).id) }
+    this.warning = ''
+    if (this.wanted) {
+      const [w, b] = [rematchPlayer(this.data!, this.wanted.w, usual.w), rematchPlayer(this.data!, this.wanted.b, usual.b)]
+      this.players = { w: w.player, b: b.player }
+      this.warning = [...new Set([w.problem, b.problem])].filter(Boolean).join(' ')
+    } else this.players = { w: restore(this.data!, saved.white) ?? usual.w, b: restore(this.data!, saved.black) ?? usual.b }
     if (saved.language === 'en') this.settings.language = 'en'
     if (Number.isFinite(saved.moveSeconds)) this.settings.moveSeconds = saved.moveSeconds!
     if (Number.isFinite(saved.maxMoves)) this.settings.maxMoves = saved.maxMoves!
@@ -111,7 +118,12 @@ export class SetupView {
 
   private config(): MatchConfig { return { white: this.players.w, black: this.players.b, ...this.settings } }
 
-  private save(): void { try { localStorage.setItem(STORE, JSON.stringify(this.config())) } catch { /* Sin almacenamiento solo se pierde el recuerdo. */ } }
+  private save(): void {
+    // Lo que se elige a mano manda sobre la revancha pendiente.
+    this.wanted = null
+    this.warning = this.notice.textContent = ''
+    try { localStorage.setItem(STORE, JSON.stringify(this.config())) } catch { /* Sin almacenamiento solo se pierde el recuerdo. */ }
+  }
 
   private change(color: Color, player: PlayerConfig): void {
     this.players[color] = player
@@ -134,9 +146,9 @@ export class SetupView {
       h('p', { class: 'term-hint' }, 'Con 0 no hay límite.'),
       number('games', 'Partidas seguidas', 50, 1),
       this.notice, this.start)
-    this.notice.textContent = ''
+    this.notice.textContent = this.warning
     fill(this.root,
-      h('div', { class: 'wordmark-row' }, h('p', { class: 'wordmark wordmark-small' }, 'Trash Talk Chess'), h('button', { type: 'button', class: 'link', onclick: openHistory }, 'Historial')),
+      h('div', { class: 'wordmark-row' }, h('p', { class: 'wordmark wordmark-small' }, 'Trash Talk Chess'), h('button', { type: 'button', class: 'link', onclick: openRanking }, 'Clasificación'), h('button', { type: 'button', class: 'link', onclick: openHistory }, 'Historial'), soundButton('mute')),
       this.corners.w, this.corners.b,
       h('button', { type: 'button', class: 'swap', onclick: () => this.swap() }, 'Cambiar lados'),
       this.form)
@@ -144,9 +156,9 @@ export class SetupView {
     this.paint('b')
   }
 
-  private radios(name: string, options: { id: string; label: string }[], value: string, onPick: (id: string) => void): HTMLElement {
+  private radios(name: string, options: { id: string; label: string; icon?: Node | null }[], value: string, onPick: (id: string) => void): HTMLElement {
     return h('div', { class: 'choices' }, ...options.map((o) => h('label', { class: 'choice' },
-      h('input', { type: 'radio', name, value: o.id, checked: o.id === value, onchange: () => onPick(o.id) }), h('span', {}, o.label))))
+      h('input', { type: 'radio', name, value: o.id, checked: o.id === value, onchange: () => onPick(o.id) }), h('span', {}, o.icon, o.label))))
   }
 
   private paint(color: Color): void {
@@ -166,7 +178,7 @@ export class SetupView {
         field('Conexión', opener('provider', provider.label, 'Cambiar conexión', () => this.pickProvider(color))),
         field('Modelo', opener('model', player.modelLabel || 'Elige un modelo', 'Cambiar modelo', () => this.pickModel(color))),
         model?.efforts?.length
-          ? field('Esfuerzo', this.radios(`esfuerzo-${color}`, model.efforts.map((id) => ({ id, label: effortLabel(id) })), player.effort, (effort) => { this.players[color] = { ...this.players[color], effort }; this.save() }))
+          ? field('Esfuerzo', this.radios(`esfuerzo-${color}`, model.efforts.map((id) => ({ id, label: effortLabel(id), icon: effortIcon(id) })), player.effort, (effort) => { this.players[color] = { ...this.players[color], effort }; this.save() }))
           : null,
         field('Carácter', this.radios(`caracter-${color}`, personas, player.persona, (persona) => { this.players[color] = { ...this.players[color], persona }; this.save() })),
         h('p', { class: 'field-hint' }, provider.hint)))
@@ -204,7 +216,7 @@ export class SetupView {
     openPicker({
       title: `Modelos de ${provider.label}`, over: this.corners[color], selected: this.players[color].model, options: provider.models, free,
       search: provider.models.length > SEARCH_FROM ? `Buscar entre ${provider.models.length} modelos` : free ? 'Escribe un nombre' : undefined,
-      onPick: ({ id, label }) => this.change(color, this.withModel(this.players[color], provider.models.find((m) => m.id === id) ?? { id, label })),
+      onPick: ({ id, label }) => this.change(color, withModel(this.players[color], provider.models.find((m) => m.id === id) ?? { id, label })),
     })
   }
 
@@ -218,10 +230,17 @@ export class SetupView {
   }
 
   private async submit(): Promise<void> {
+    // Si no se pudo comprobar la revancha al llegar la lista nueva, se comprueba antes de gastar nada.
+    if (this.wanted) {
+      this.choose()
+      this.wanted = null
+      this.render()
+      if (this.warning) return
+    }
     const empty = (['w', 'b'] as const).find((c) => !this.players[c].model)
     if (empty) { this.notice.textContent = `Falta elegir el modelo de las ${SIDE[empty].toLowerCase()}.`; return }
     this.start.disabled = true
-    this.notice.textContent = ''
+    this.save()
     try {
       const { invites } = await post('/api/match', this.config())
       this.onStarted(invites)

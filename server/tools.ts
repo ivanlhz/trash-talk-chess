@@ -11,7 +11,7 @@ export const TOOLS = [
           type: 'string',
           description: 'Your secret plan for this move, one vivid sentence, max 140 characters. Your opponent never sees it.',
         },
-        say: { type: 'string', description: 'One line said to your opponent, max 140 characters. Stay in character.' },
+        say: { type: 'string', description: 'Your line in the table chat, 12 words at most. Follow the chat cue, stay in character and never mention the game.' },
       },
       required: ['move', 'thought', 'say'],
       additionalProperties: false,
@@ -24,7 +24,7 @@ export const TOOLS = [
   },
   {
     name: 'say',
-    description: 'Say something extra to your opponent without moving. Optional.',
+    description: 'Say something extra to your opponent without moving. Optional and rarely needed: make_move already carries your line.',
     inputSchema: {
       type: 'object',
       properties: { text: { type: 'string', description: 'Max 140 characters.' } },

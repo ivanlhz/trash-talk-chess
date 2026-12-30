@@ -27,8 +27,9 @@ export interface Totals {
   illegal: number
   tokensPerGame: number | null
   costPerGame: number | null
-  /** Suma de todas las partidas con coste conocido. */
-  cost: number | null
+  /** Suma de todas las partidas con coste conocido, y cuántas no lo tienen. */
+  cost: number | null; unpriced: number
+  tokens: number | null; uncounted: number
 }
 export interface Duel {
   a: Rival; b: Rival
@@ -42,9 +43,18 @@ export interface Duel {
   last: string
 }
 /** Partida suelta para la lista: sin estadísticas y con lo justo para su PGN. */
-export interface PlayedGame extends Omit<GameRecord, 'white' | 'black'> { white: PlayerInfo; black: PlayerInfo; replay: boolean }
+export interface PlayedGame extends Omit<GameRecord, 'white' | 'black'> {
+  white: PlayerInfo; black: PlayerInfo; replay: boolean
+  /** Dólares de cada jugador; null si no se conoce. */
+  cost: Record<Color, number | null>
+}
 export interface History { games: number; rivals: (Rival & Totals & { elo: Elo | null })[]; duels: Duel[] }
 
+const sum = (values: (number | null)[]): number | null => {
+  const known = values.filter((v) => v !== null)
+  return known.length ? known.reduce((a, b) => a + b, 0) : null
+}
+const unknown = (values: (number | null)[]): number => values.filter((v) => v === null).length
 const mean = (values: (number | null)[]): number | null => {
   const known = values.filter((v) => v !== null)
   return known.length ? known.reduce((a, b) => a + b, 0) / known.length : null
@@ -67,7 +77,7 @@ function totals(entries: Entry[]): Totals {
   const stats = entries.map((e) => e.player.stats)
   const moves = stats.reduce((n, s) => n + s.moves, 0)
   const costs = stats.map((s) => s.usage?.cost ?? null)
-  const costPerGame = mean(costs)
+  const tokens = stats.map((s) => (s.usage ? totalTokens(s.usage) : null))
   return {
     games: entries.length,
     wins: entries.filter((e) => e.result === 'win').length,
@@ -76,9 +86,10 @@ function totals(entries: Entry[]): Totals {
     accuracy: mean(stats.map((s) => s.accuracy)),
     msPerMove: moves ? stats.reduce((n, s) => n + s.ms, 0) / moves : null,
     illegal: stats.reduce((n, s) => n + s.illegal, 0),
-    tokensPerGame: mean(stats.map((s) => (s.usage ? totalTokens(s.usage) : null))),
-    costPerGame,
-    cost: costPerGame === null ? null : costs.reduce<number>((n, c) => n + (c ?? 0), 0),
+    tokensPerGame: mean(tokens),
+    costPerGame: mean(costs),
+    cost: sum(costs), unpriced: unknown(costs),
+    tokens: sum(tokens), uncounted: unknown(tokens),
   }
 }
 

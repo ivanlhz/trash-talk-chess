@@ -35,7 +35,8 @@ export function makeTape(log: LoggedEvent[]): Tape | null {
   })
   const firstTurn = events.findIndex((e) => e.type === 'turn')
   stops.unshift(firstTurn < 0 ? 1 : firstTurn)
-  if (events.at(-1)!.type === 'end' || stops.length === 1) stops[stops.length - 1] = events.length
+  // Tras el final aún puede venir el consumo de la última respuesta.
+  if (events.some((e) => e.type === 'end') || stops.length === 1) stops[stops.length - 1] = events.length
 
   const waits = events.map(() => 0)
   let turn = -1

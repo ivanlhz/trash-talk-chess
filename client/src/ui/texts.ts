@@ -4,9 +4,6 @@ import type { Color, EndReason, PlayerInfo, Quality } from '../../../shared/type
 export const SIDE: Record<Color, string> = { w: 'Blancas', b: 'Negras' }
 export const other = (c: Color): Color => (c === 'w' ? 'b' : 'w')
 
-const EFFORTS: Record<string, string> = { low: 'Bajo', medium: 'Medio', high: 'Alto', xhigh: 'Muy alto', max: 'Máximo' }
-export const effortLabel = (effort: string): string => EFFORTS[effort] ?? effort
-
 /** Nombre para el cartel: sin la ruta del proveedor ni la coletilla de precio. */
 export function posterName(label: string): string {
   const short = label.replace(/\s*\(gratis\)$/i, '').replace(/[/:]+$/, '')

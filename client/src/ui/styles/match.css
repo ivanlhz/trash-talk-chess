@@ -1,5 +1,5 @@
 .match {
-  --band: clamp(140px, 19.5vh, 236px);
+  --band: clamp(154px, 21.5vh, 250px);
   height: 100%;
   display: grid;
   grid-template:
@@ -83,22 +83,21 @@
 
 /* ---------- La conversación: en voz alta, sobre tinta ---------- */
 .band { grid-area: band; position: relative; z-index: 3; min-height: 0; background: var(--ink); color: var(--bone); clip-path: polygon(0 16px, 100% 0, 100% 100%, 0 100%); }
-.chat { position: relative; height: 100%; overflow-y: auto; padding: 26px var(--edge) 14px; display: flex; flex-direction: column; gap: 10px; scrollbar-width: thin; scrollbar-color: var(--bone) transparent; mask-image: linear-gradient(transparent 14px, #000 48px); }
+/* Cada frase sale del lado de quien la dice. La última va a todo color; las anteriores, en silueta. */
+.chat { height: 100%; overflow-y: auto; padding: 24px max(var(--edge), 50vw - 520px) 14px; display: flex; flex-direction: column; align-items: flex-start; gap: 7px; scrollbar-width: thin; scrollbar-color: var(--bone) transparent; mask-image: linear-gradient(transparent 14px, #000 40px); }
 .chat::before { content: ''; margin-top: auto; }
-.exchange { display: grid; grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr); align-items: start; gap: 12px; }
-.exchange-number { padding-top: 0.2em; text-align: center; font-size: 15px; font-weight: 750; font-variant-numeric: tabular-nums; }
-.say { font-size: 18px; font-weight: 600; font-stretch: 86%; line-height: 1.2; overflow-wrap: anywhere; text-wrap: balance; }
-.say p + p { margin-top: 6px; }
-.say-w { text-align: right; color: var(--w); }
-.say-b { color: var(--b); }
-.exchange:last-child .say { font-size: clamp(24px, 4vh, 46px); font-weight: 850; font-stretch: 68%; line-height: 1.02; }
-.exchange:last-child[data-long] .say { font-size: clamp(18px, 2.9vh, 32px); line-height: 1.06; }
-.exchange:last-child .exchange-number { font-size: 20px; }
-.fresh { animation: say-in 0.45s var(--hit); }
-.say-w .fresh { --from: -60px; }
-.say-b .fresh { --from: 60px; }
-@keyframes say-in { from { opacity: 0; transform: translateX(var(--from)); } }
-.chat-empty { font-size: 18px; text-align: center; }
+.line { --side: var(--w); flex: none; position: relative; max-width: min(74%, 34em); margin-inline: 12px; padding: 4px 12px 5px; color: var(--side); box-shadow: inset 0 0 0 2px var(--side); font-size: 16px; font-weight: 650; font-stretch: 88%; line-height: 1.2; overflow-wrap: anywhere; text-wrap: pretty; }
+.line-b { --side: var(--b); align-self: flex-end; }
+.line::after { content: ''; position: absolute; bottom: 0; width: 12px; height: 13px; background: var(--side); }
+.line-w::after { right: 100%; clip-path: polygon(100% 0, 100% 100%, 0 100%); }
+.line-b::after { left: 100%; clip-path: polygon(0 0, 100% 100%, 0 100%); }
+.line[data-asks]:not(:first-child) { margin-top: 9px; }
+.line:last-child { padding: 7px 16px 9px; background: var(--side); color: var(--ink); font-size: clamp(22px, 3.5vh, 38px); font-weight: 850; font-stretch: 72%; line-height: 1.04; }
+.line:last-child[data-long] { font-size: clamp(18px, 2.6vh, 28px); }
+.fresh { animation: say-in 0.4s var(--hit); transform-origin: 0 100%; }
+.line-b.fresh { transform-origin: 100% 100%; }
+@keyframes say-in { from { opacity: 0; transform: translateY(24px) scale(0.7); } }
+.chat-empty { align-self: center; font-size: 18px; }
 
 /* ---------- Cinta de jugadas ---------- */
 .tape { grid-area: tape; z-index: 3; display: flex; align-items: stretch; height: 44px; background: var(--bone); }
@@ -117,6 +116,8 @@
 .controls { flex: none; display: flex; border-left: 3px solid var(--ink); }
 .control { padding: 0 18px; font-size: 15px; font-weight: 650; }
 .control + .control { border-left: 1px solid rgb(20 17 15 / 0.35); }
+.sound { position: relative; font-size: 20px; }
+.sound[aria-pressed='false']::after { content: ''; position: absolute; inset: 0; margin: auto; width: 26px; height: 3px; background: currentColor; transform: rotate(-45deg); }
 .control:hover { background: var(--ink); color: var(--bone); }
 .control:focus-visible { outline-offset: -4px; }
 
@@ -143,7 +144,15 @@
 .match[data-winner='w'] .result-name { color: var(--w); }
 .match[data-winner='b'] .result-name { color: var(--b); }
 .result-side { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 12px; }
+.result-cost { display: flex; flex-wrap: wrap; align-items: end; gap: 4px 22px; }
+.result-cost span { display: block; font-size: 13px; font-weight: 600; }
+.result-cost strong { font-size: 20px; font-weight: 850; font-stretch: 75%; line-height: 1; font-variant-numeric: tabular-nums; }
+.result-cost .say-w { color: var(--w); }
+.result-cost .say-b { color: var(--b); }
+.result-cost .result-total strong { font-size: clamp(28px, 4.2vh, 44px); font-weight: 900; font-stretch: 65%; }
 .result-reason { font-size: clamp(17px, 2.3vh, 22px); font-weight: 650; line-height: 1.25; }
+.result-words.say-w { color: var(--w); }
+.result-words.say-b { color: var(--b); }
 .result-words { text-align: left; font-size: clamp(20px, 2.9vh, 30px); font-weight: 800; font-stretch: 72%; line-height: 1.08; }
 .result-words[data-long] { font-size: clamp(17px, 2.3vh, 24px); line-height: 1.12; }
 .result-words span { display: block; margin-bottom: 3px; color: var(--bone); font-size: 14px; font-weight: 600; font-stretch: 100%; }
@@ -193,6 +202,28 @@
 @keyframes leave-w { to { transform: translateX(-105%); } }
 @keyframes leave-b { to { transform: translateX(105%); } }
 
+/* ---------- Ganador ---------- */
+.victory { --side: var(--w); --loser: var(--b); --from: inset(0 100% 0 0); position: absolute; inset: 0; z-index: 12; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3vh; padding: 4vh var(--edge); overflow: hidden; background: var(--side); cursor: pointer; animation: victory-in 0.42s var(--hit) both; }
+.victory-b { --side: var(--b); --loser: var(--w); --from: inset(0 0 0 100%); }
+@keyframes victory-in { from { clip-path: var(--from); } to { clip-path: inset(0); } }
+.victory > * { position: relative; }
+.victory-rays { position: absolute; left: 50%; top: 50%; width: 200vmax; height: 200vmax; margin: -100vmax; background: repeating-conic-gradient(rgb(20 17 15 / 0.1) 0 9deg, transparent 0 18deg); animation: rays 40s linear infinite; }
+@keyframes rays { to { transform: rotate(1turn); } }
+.victory-word { padding: 0.1em 0.42em 0.16em; background: var(--ink); color: var(--side); font-size: clamp(34px, 8vh, 84px); font-weight: 900; font-stretch: 70%; line-height: 1; text-transform: uppercase; animation: slam 0.32s 0.72s var(--hit) both; }
+.victory-name { width: 100%; height: 44vh; display: flex; flex-direction: column; justify-content: center; text-align: center; font-weight: 900; line-height: 0.84; letter-spacing: -0.015em; white-space: nowrap; animation: quake 0.4s 0.62s linear; }
+.victory-name > span { display: block; animation: slam 0.36s 0.3s cubic-bezier(0.5, 0, 0.9, 0.6) both; }
+@keyframes slam { from { transform: scale(3.2); opacity: 0; } 60% { opacity: 1; } }
+@keyframes quake { 15% { transform: translate(-10px, 9px); } 35% { transform: translate(9px, -6px); } 55% { transform: translate(-6px, 4px); } 75% { transform: translate(4px, -2px); } }
+.victory .tag { padding: 5px 14px 7px; font-size: 22px; animation: slam 0.32s 0.86s var(--hit) both; }
+.victory-slips { position: absolute; inset: 0; }
+.slip { position: absolute; left: var(--x); top: -40px; width: var(--size); height: calc(var(--size) * 1.7); background: var(--ink); animation: slip var(--fall) var(--late) linear both; }
+.slip-1 { background: var(--bone); }
+.slip-2 { background: var(--loser); }
+@keyframes slip { to { transform: translate(var(--drift), calc(100vh + 90px)) rotate(var(--turn)) rotateX(var(--turn)); } }
+.victory.leaving { animation: victory-out 0.4s ease-in forwards; }
+@keyframes victory-out { to { clip-path: inset(0 0 100% 0); } }
+@media (prefers-reduced-motion: reduce) { .victory-slips { display: none; } }
+
 /* ---------- Móvil ---------- */
 @media (max-width: 899px) {
   .match {
@@ -209,13 +240,15 @@
   }
   .match[data-view='top'] { --board: min(94vw, 44dvh); }
   .match[data-sheet='result'], .match[data-sheet='invite'], .match[data-sheet='paused'] { --band: minmax(0, 1fr); --mind: 0; }
+  .match[data-sheet='result'], .match[data-sheet='result'][data-view='top'] { --board: min(60vw, 27dvh); }
   .match[data-sheet] .mind { display: none; }
   .rival { width: 100%; gap: 6px; padding-top: 10px; }
   .rival-w { padding-inline: 14px 8px; }
   .rival-b { padding-inline: 8px 14px; }
   .rival-tags { gap: 7px; white-space: nowrap; }
   .tag { font-size: 12px; padding: 2px 6px 3px; }
-  .rival-effort { font-size: 12px; font-stretch: 85%; overflow: hidden; text-overflow: ellipsis; }
+  /* El icono ya lo dice y aquí no cabe el texto. */
+  .rival-effort { display: none; }
   .odds { margin-top: 6px; padding: 7px 0 6px; width: 128px; }
   .odds::before { transform: skewX(-8deg); }
   .odds-figures { gap: 8px; font-size: 32px; }
@@ -242,14 +275,10 @@
   .plan[data-long] { font-size: 14px; }
   .think { font-size: 13px; line-height: 1.32; }
   .stream-old { display: none; }
-  .chat { padding: 22px 14px 10px; gap: 9px; }
-  .exchange { display: flex; flex-direction: column; gap: 5px; }
-  .exchange-number { display: none; }
-  .say { max-width: 88%; font-size: 16px; }
-  .say-w { text-align: left; }
-  .say-b { align-self: flex-end; text-align: right; }
-  .exchange:last-child .say { font-size: 22px; }
-  .exchange:last-child[data-long] .say { font-size: 17px; }
+  .chat { padding: 22px 8px 10px; }
+  .line { max-width: 86%; font-size: 15px; }
+  .line:last-child { font-size: 21px; }
+  .line:last-child[data-long] { font-size: 16px; }
   .tape { height: 46px; }
   .moves { gap: 14px; padding-inline: 14px 12px; }
   .moves li { font-size: 16px; }
@@ -267,6 +296,8 @@
   .result-side .result-words[data-long] { font-size: 15px; }
   .result-side .go { padding-inline: 16px; font-size: 23px; }
   .result-side .plain { font-size: 15px; }
+  .result-side .plain-history { display: none; }
+  .result-side .result-cost { order: -1; }
   .invite .sheet-actions { gap: 10px; }
   .strip { flex-direction: column; gap: 10px; }
   .strip-word { font-size: 27vw; }

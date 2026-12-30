@@ -1,11 +1,14 @@
 import { playerStats, totalTokens, type PlayerStats } from '../../../shared/stats.ts'
 import type { Color } from '../../../shared/types.ts'
+import { soundButton } from './audio.ts'
 import { resolveAccents } from './color.ts'
 import { fill, h } from './dom.ts'
+import { effortIcon } from './effort.ts'
 import { openHistory } from './history.ts'
 import { amount, costNote, dollars, duration, percent } from './numbers.ts'
 import type { MatchState } from './state.ts'
-import { effortLabel, figurine, posterName } from './texts.ts'
+import { effortLabel } from './labels.ts'
+import { figurine, posterName } from './texts.ts'
 
 type Row = [label: string, value: (s: PlayerStats) => number | null, format: (n: number | null) => string]
 const whole = (n: number | null) => amount(n)
@@ -52,9 +55,9 @@ export function openStats(state: MatchState, savePgn: () => void): { refresh(): 
   // Colores propios: en una serie la partida siguiente los cambia de lado.
   const accents = resolveAccents(state.players.w.accent, state.players.b.accent)
   const dialog = h('dialog', { class: 'data', style: `--w:${accents.w};--b:${accents.b}`, 'aria-label': 'Datos de la partida' },
-    h('header', { class: 'data-head' }, h('h2', {}, 'Datos de la partida'),
+    h('header', { class: 'data-head' }, h('h2', {}, 'Datos de la partida'), soundButton('mute'),
       h('button', { type: 'button', class: 'link', onclick: savePgn }, 'Descargar PGN'),
-      h('button', { type: 'button', class: 'link', onclick: () => { dialog.close(); openHistory() } }, 'Historial'),
+      h('button', { type: 'button', class: 'link', onclick: openHistory }, 'Historial'),
       h('button', { type: 'button', class: 'link', onclick: () => dialog.close() }, 'Cerrar')),
     body)
   const names = { w: posterName(state.players.w.modelLabel), b: posterName(state.players.b.modelLabel) }
@@ -63,7 +66,7 @@ export function openStats(state: MatchState, savePgn: () => void): { refresh(): 
   const table = h('table', { class: 'versus' })
   const paint = () => {
     const [w, b] = [playerStats(state.tally.w), playerStats(state.tally.b)]
-    const head = (c: Color) => h('th', { scope: 'col', colspan: 2, class: `versus-${c}` }, names[c], state.players[c].effort && h('small', {}, `Esfuerzo ${effortLabel(state.players[c].effort).toLowerCase()}`))
+    const head = (c: Color) => h('th', { scope: 'col', colspan: 2, class: `versus-${c}` }, names[c], effortIcon(state.players[c].effort), state.players[c].effort && h('small', {}, `Esfuerzo ${effortLabel(state.players[c].effort).toLowerCase()}`))
     const bar = (value: number | null, top: number, c: Color) => h('td', { class: `versus-bar versus-${c}`, 'aria-hidden': 'true' }, h('span', { style: `width:${value && top ? value / top * 100 : 0}%` }))
     fill(table, h('thead', {}, h('tr', {}, head('w'), h('td', {}), head('b'))),
       ...GROUPS.map(([title, rows]) => h('tbody', {}, h('tr', { class: 'versus-group' }, h('th', { scope: 'rowgroup', colspan: 5 }, title)),

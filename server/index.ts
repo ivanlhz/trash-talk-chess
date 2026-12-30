@@ -168,7 +168,7 @@ async function api(req: IncomingMessage, res: ServerResponse, route: string): Pr
   }
   if (req.method === 'GET' && route === '/api/history') {
     const records = readAll()
-    const played = records.map(({ white: { stats: _w, ...white }, black: { stats: _b, ...black }, ...game }): PlayedGame => ({ ...game, white, black, replay: hasLog(game.id) }))
+    const played = records.map(({ white: { stats: w, ...white }, black: { stats: b, ...black }, ...game }): PlayedGame => ({ ...game, white, black, replay: hasLog(game.id), cost: { w: w.usage?.cost ?? null, b: b.usage?.cost ?? null } }))
     return json(res, 200, { ...summarise(records), played: played.reverse() })
   }
   if (req.method === 'GET' && route.startsWith('/api/games/')) {

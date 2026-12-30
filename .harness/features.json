@@ -349,6 +349,130 @@
         "pantalla"
       ],
       "notes": "progress/history.md"
+    },
+    {
+      "id": "F-021",
+      "title": "Charla entre los jugadores con preguntas cortas",
+      "owner": "coder",
+      "state": "Done",
+      "priority": "P1",
+      "acceptance": [
+        "Se preguntan cosas ajenas a la partida, se responden y reaccionan, por turnos",
+        "No añade llamadas al modelo: va en la frase de cada jugada",
+        "Los temas cambian en cada partida y no delatan a los jugadores",
+        "Se lee como una conversación, también con las partidas guardadas, en escritorio y en móvil"
+      ],
+      "keywords": [
+        "servidor",
+        "pantalla"
+      ],
+      "notes": "PASS en progress/reviews/F-021-1.md"
+    },
+    {
+      "id": "F-022",
+      "title": "Celebración del ganador",
+      "owner": "coder",
+      "state": "Done",
+      "priority": "P1",
+      "acceptance": [
+        "Al ganar alguien, una animación a pantalla completa dice quién; el motivo no hace falta",
+        "Se puede saltar y después aparece el resultado de siempre",
+        "No sale en tablas, al parar la partida ni al recargar una acabada",
+        "Respeta la preferencia de movimiento reducido"
+      ],
+      "keywords": [
+        "efectos",
+        "pantalla"
+      ],
+      "notes": "PASS en progress/reviews/F-022-1.md"
+    },
+    {
+      "id": "F-023",
+      "title": "Efectos de sonido",
+      "owner": "coder",
+      "state": "Done",
+      "priority": "P1",
+      "acceptance": [
+        "Suenan distinto mover, capturar, enrocar, coronar, jaque, mate, error, pifia, brillante, ilegal, mensaje, avisos y final",
+        "El golpe coincide con la pieza al caer en su casilla",
+        "Se puede silenciar y se recuerda",
+        "Sin archivos ni dependencias nuevas"
+      ],
+      "keywords": [
+        "efectos"
+      ],
+      "notes": "PASS en progress/reviews/F-023-2.md"
+    },
+    {
+      "id": "F-024",
+      "title": "Coste, repetición y revancha de cada partida",
+      "owner": "coder",
+      "state": "Done",
+      "priority": "P1",
+      "acceptance": [
+        "El resultado muestra el coste total y el de cada jugador, también si llega después del final",
+        "Un coste desconocido se dice, no se inventa",
+        "Todas las partidas con registro se pueden ver desde el historial y desde el resultado",
+        "Revancha prepara a los mismos rivales sin cortar una partida en marcha"
+      ],
+      "keywords": [
+        "pantalla",
+        "estadísticas"
+      ],
+      "notes": "PASS en progress/reviews/F-024-3.md"
+    },
+    {
+      "id": "F-025",
+      "title": "Historial con aspecto de videojuego",
+      "owner": "coder",
+      "state": "Done",
+      "priority": "P1",
+      "acceptance": [
+        "Podio y clasificación por ELO con su margen y aviso de puesto provisional",
+        "Los grupos que no se pueden comparar van separados",
+        "Cartel por partida con resultado, coste y filtro por modelo",
+        "Usable con teclado y sin desbordes en escritorio ni en móvil"
+      ],
+      "keywords": [
+        "pantalla",
+        "estadísticas"
+      ],
+      "notes": "PASS en progress/reviews/F-025-1.md"
+    },
+    {
+      "id": "F-026",
+      "title": "Música de fondo y botón único de sonido",
+      "owner": "coder",
+      "state": "Done",
+      "priority": "P1",
+      "acceptance": [
+        "Un tema para los menús y otro para la partida, más intenso cuando se decide",
+        "Un solo botón apaga música y efectos en todas las pantallas y se recuerda",
+        "Calla con la pestaña oculta",
+        "Sin archivos ni dependencias nuevas"
+      ],
+      "keywords": [
+        "efectos"
+      ],
+      "notes": "PASS en progress/reviews/F-026-2.md"
+    },
+    {
+      "id": "F-027",
+      "title": "Clasificación aparte, transiciones e iconos de esfuerzo",
+      "owner": "coder",
+      "state": "Done",
+      "priority": "P1",
+      "acceptance": [
+        "Clasificación e historial son dos pantallas enlazadas entre sí",
+        "La tabla se ordena por cualquier columna en los dos sentidos; lo que no tiene dato queda al final",
+        "Los cambios de pantalla tienen un barrido y no se pierde ningún suceso del directo; con movimiento reducido no hay animación",
+        "Un icono junto a cada modelo distingue los cinco niveles de esfuerzo"
+      ],
+      "keywords": [
+        "pantalla",
+        "efectos"
+      ],
+      "notes": "PASS en progress/reviews/F-027-2.md"
     }
   ]
 }

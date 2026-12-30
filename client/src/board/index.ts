@@ -196,7 +196,7 @@ class Scene implements Board {
     return this.timeline.play(clips, 1.6, () => { rise.fill(1); for (const p of this.pieces.values()) this.rest(p) }, this.still)
   }
 
-  playMove(move: MoveEvent) {
+  playMove(move: MoveEvent, onLand?: () => void) {
     this.timeline.finish()
     this.effects.unstamp()
     this.table.checkSquare = null
@@ -239,6 +239,8 @@ class Scene implements Board {
       this.table.wave({ x: squareX(move.to), z: squareZ(move.to), amp: (victim ? 0.15 : 0.07) * w, speed: 9, life: 0.75 })
       if (!victim) this.effects.ring(move.to, accent, 1.7, 0.32, 0.55)
     } })
+
+    if (onLand) clips.push({ at: hit, dur: 0, run: onLand })
 
     let total = hit + (victim ? 0.4 : 0.26)
     if (move.castle) {

@@ -4,14 +4,20 @@ import type { Board, CreateBoard } from '../board/types.ts'
 import { resolveAccents } from './color.ts'
 import { fill, h, post, reducedMotion, sleep } from './dom.ts'
 import { downloadLog, watch } from './games.ts'
+import { effortIcon } from './effort.ts'
+import { openHistory } from './history.ts'
 import { fitName } from './fit.ts'
 import { createFlatBoard } from './flat-board.ts'
 import { EventQueue } from './queue.ts'
 import { Replay } from './replay.ts'
-import { begin, byValue, material, reduce, type Exchange, type MatchState } from './state.ts'
+import { sound, soundButton } from './audio.ts'
+import { eventSound } from './sound.ts'
+import { begin, byValue, material, reduce, type MatchState } from './state.ts'
+import { dollars, jointCost } from './numbers.ts'
 import { meter, openStats } from './stats.ts'
 import type { Territory } from './territory.ts'
-import { clock, effortLabel, endReason, figure, figurine, other, posterName, QUALITY, SIDE, spoken } from './texts.ts'
+import { effortLabel } from './labels.ts'
+import { clock, endReason, figure, figurine, other, posterName, QUALITY, SIDE, spoken } from './texts.ts'
 
 export interface Invite { color: Color; url: string }
 type Start = Extract<LoggedEvent, { type: 'start' }>
@@ -20,6 +26,8 @@ const COLORS = ['w', 'b'] as const
 const INTRO_MS = 2400
 const INTRO_STILL_MS = 950
 const STRIP_MS = 1150
+const VICTORY_MS = 3400
+const SLIPS = 70
 /** A partir de aquí la frase no cabe en grande y se pinta con letra menor. */
 const LONG = 95
 /** Ninguna animación puede dejar la partida parada en pantalla. */
@@ -70,6 +78,8 @@ export class MatchView {
     moves: h('ol', { class: 'moves', 'aria-label': 'Jugadas', tabindex: '0' }),
     controls: h('div', { class: 'controls' }),
     dataButton: h('button', { type: 'button', class: 'control', onclick: () => this.openData() }, 'Datos'),
+    soundButton: soundButton('control'),
+    cost: h('div', { class: 'result-cost' }),
     viewButton: h('button', { type: 'button', class: 'control', onclick: () => this.toggleView() }),
     stopButton: h('button', { type: 'button', class: 'control', onclick: () => this.stop() }),
     news: h('p', { class: 'hidden-text', role: 'status' }),
@@ -91,7 +101,7 @@ export class MatchView {
     new ResizeObserver(() => this.fitNames()).observe(this.root)
     new ResizeObserver(() => { this.el.moves.scrollLeft = this.el.moves.scrollWidth }).observe(this.el.moves)
     setInterval(() => this.tick(), 250)
-    fill(el.controls, el.dataButton, el.viewButton, el.stopButton)
+    fill(el.controls, el.soundButton, el.dataButton, el.viewButton, el.stopButton)
     this.paintControls()
   }
 
@@ -107,7 +117,7 @@ export class MatchView {
     if (!tape) return
     this.player?.close()
     this.clear()
-    this.log = events
+    this.log = [...events]
     this.leave = leave
     const player = this.player = new Replay({
       load: (part) => this.show(part, part.at(-1)?.t ?? 0),
@@ -116,16 +126,25 @@ export class MatchView {
       hold: (on) => this.hold(on),
     }, tape)
     this.root.dataset.replay = ''
-    fill(this.el.controls, ...player.controls, this.el.dataButton, this.el.viewButton,
+    fill(this.el.controls, ...player.controls, this.el.soundButton, this.el.dataButton, this.el.viewButton,
       h('button', { type: 'button', class: 'control', onclick: () => this.exitReplay() }, 'Salir'))
     player.start()
   }
 
-  private exitReplay(): void {
+  /** Partida que se está repitiendo. */
+  get replayed(): string | null { const first = this.log[0]; return this.player && first?.type === 'start' ? first.id : null }
+
+  /** El consumo de la última respuesta puede llegar con la repetición ya abierta. */
+  late(event: LoggedEvent): void {
+    this.log.push(event)
+    this.player?.append(event)
+  }
+
+  exitReplay(): void {
     this.player?.close()
     this.player = null
     delete this.root.dataset.replay
-    fill(this.el.controls, this.el.dataButton, this.el.viewButton, this.el.stopButton)
+    fill(this.el.controls, this.el.soundButton, this.el.dataButton, this.el.viewButton, this.el.stopButton)
     this.leave()
   }
 
@@ -143,7 +162,7 @@ export class MatchView {
     this.state = null
     this.invites = []
     this.series = null
-    this.root.querySelector('.intro')?.remove()
+    for (const poster of this.root.querySelectorAll('.intro, .victory')) poster.remove()
     fill(this.el.fx)
   }
 
@@ -170,9 +189,11 @@ export class MatchView {
     const start = events.find((e): e is Start => e.type === 'start')
     if (!start) return
     const state = this.open(start)
+    sound.music(events.some((e) => e.type === 'end') ? 'menu' : 'match')
     this.origin = Date.now() - now
     if (this.heldAt !== null) this.heldAt = now
     for (const event of events) if (event !== start) reduce(state, event)
+    sound.tension(Math.abs(state.win - 50) / 50)
     this.paintAll()
     if (state.end) this.territory.conquer(state.end.winner, true)
     else this.territory.setWin(state.win, true)
@@ -195,11 +216,16 @@ export class MatchView {
     if (event.type === 'start') return this.present(event)
     const state = this.state
     if (!state) return
-    const before = state.exchanges.length
-    const spokenBefore = JSON.stringify(state.exchanges.at(-1))
+    const before = state.chat.length
     reduce(state, event)
+    const effect = eventSound(event)
+    // El golpe de una jugada espera a que la pieza caiga.
+    if (effect && !hurry && event.type !== 'move') sound.play(effect)
     if (event.type === 'move' || event.type === 'eval' || event.type === 'illegal' || event.type === 'usage' || event.type === 'end') { this.paintMeters(); this.stats?.refresh() }
-    if (state.exchanges.length !== before || JSON.stringify(state.exchanges.at(-1)) !== spokenBefore) this.paintChat(true)
+    if (state.chat.length !== before) {
+      this.paintChat(true)
+      if (!hurry && event.type === 'move') sound.play('chat')
+    }
 
     switch (event.type) {
       case 'waiting': this.paintSheet(); this.paintMind(event.color); break
@@ -217,7 +243,7 @@ export class MatchView {
         this.paintTurn()
         if (hurry) this.board!.setPosition(event.fen, event)
         else {
-          await limited(this.board!.playMove(event))
+          await limited(this.board!.playMove(event, () => { if (effect && this.state === state) sound.play(effect) }))
           if (this.state !== state) return
           this.territory.punch(event.color, event.captured ? 2.6 : 1.2, 1 - (Number(event.to[1]) - 0.5) / 8)
         }
@@ -225,12 +251,14 @@ export class MatchView {
         this.paintTaken()
         this.el.news.textContent = `${posterName(state.players[event.color].modelLabel)}: ${spoken(event.san)}`
         if (hurry) break
+        if (event.mate || event.check) sound.play(event.mate ? 'mate' : 'check')
         if (event.mate) this.strip('mate', 'Jaque mate', '', event.color)
         else if (event.check) this.strip('check', 'Jaque', `${posterName(state.players[event.color].modelLabel)} amenaza al rey`, event.color)
         break
       }
       case 'eval': {
         this.territory.setWin(state.win)
+        sound.tension(Math.abs(state.win - 50) / 50)
         this.paintOdds()
         const played = state.moves.find((m) => m.move.ply === event.ply)
         this.paintMoves()
@@ -257,13 +285,17 @@ export class MatchView {
         this.territory.setThinking(null)
         this.board!.setThinking(null)
         this.territory.conquer(event.winner)
+        sound.music(null)
         this.paintTurn()
         this.paintOdds()
         this.paintControls()
         for (const c of COLORS) this.paintMind(c)
         this.paintSeries()
+        // El rey tarda un momento en caer.
+        if (event.winner) sound.play('fall', 0.7)
         await limited(this.board!.finish(event.winner, event.reason))
-        if (this.state === state) this.paintSheet()
+        if (event.winner && this.state === state) await this.celebrate(state, event.winner)
+        if (this.state === state) { this.paintSheet(); sound.music('menu') }
         break
     }
   }
@@ -297,14 +329,17 @@ export class MatchView {
   /** Cartel de presentación, uno a cada lado, antes de enseñar el tablero. */
   private async present(start: Start): Promise<void> {
     const state = this.open(start)
+    sound.music('match')
+    sound.tension(0)
     this.territory.setWin(50)
     this.paintAll()
     const side = (color: Color, player: PlayerInfo) => h('div', { class: `intro-side intro-${color}` },
       h('p', { class: 'intro-color' }, SIDE[color]),
       h('p', { class: 'intro-name' }),
-      h('p', { class: 'intro-tags' }, h('span', { class: `tag tag-${color}` }, player.company), player.effort && h('span', {}, `Esfuerzo ${effortLabel(player.effort).toLowerCase()}`)))
+      h('p', { class: 'intro-tags' }, h('span', { class: `tag tag-${color}` }, player.company), effortIcon(player.effort), player.effort && h('span', {}, `Esfuerzo ${effortLabel(player.effort).toLowerCase()}`)))
     const intro = h('div', { class: 'intro' }, side('w', start.white), h('p', { class: 'intro-versus', 'aria-hidden': 'true' }, 'contra'), side('b', start.black))
     this.root.append(intro)
+    sound.play('bell')
     intro.querySelectorAll<HTMLElement>('.intro-name').forEach((el, i) => fitName(el, posterName((i ? start.black : start.white).modelLabel), { width: el.clientWidth, height: el.clientHeight }))
     this.territory.punch('w', 1.8, 0.3)
     this.territory.punch('b', 1.8, 0.7)
@@ -315,6 +350,28 @@ export class MatchView {
     intro.classList.add('leaving')
     void sleep(reducedMotion.matches ? 0 : 450).then(() => intro.remove())
     if (this.state === state) await limited(this.ready().intro())
+  }
+
+  /** Cartel del ganador a pantalla completa. Se salta con un clic o con Escape. */
+  private async celebrate(state: MatchState, winner: Color): Promise<void> {
+    const { company, modelLabel } = state.players[winner]
+    const name = h('p', { class: 'victory-name' })
+    const between = (min: number, max: number) => min + Math.random() * (max - min)
+    const slips = Array.from({ length: SLIPS }, (_, i) => h('i', { class: `slip slip-${i % 3}`, style: `--x:${between(0, 100).toFixed(1)}%;--size:${between(8, 20).toFixed(0)}px;--fall:${between(1.7, 3.2).toFixed(2)}s;--late:${between(0.35, 1.3).toFixed(2)}s;--drift:${between(-14, 14).toFixed(1)}vw;--turn:${between(-900, 900).toFixed(0)}deg` }))
+    let skip = () => {}
+    const skipped = new Promise<void>((resolve) => { skip = resolve })
+    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape' && !document.querySelector('dialog[open]')) skip() }
+    const poster = h('div', { class: `victory victory-${winner}`, 'aria-hidden': 'true', onclick: () => skip() },
+      h('div', { class: 'victory-rays' }), h('div', { class: 'victory-slips' }, ...slips),
+      h('p', { class: 'victory-word' }, 'Gana'), name, h('p', { class: `tag tag-${winner}` }, company, effortIcon(state.players[winner].effort)))
+    this.root.append(poster)
+    fitName(name, posterName(modelLabel), { width: name.clientWidth, height: name.clientHeight })
+    addEventListener('keydown', onKey)
+    sound.play('win')
+    await Promise.race([sleep(VICTORY_MS), skipped])
+    removeEventListener('keydown', onKey)
+    poster.classList.add('leaving')
+    void sleep(reducedMotion.matches ? 0 : 400).then(() => poster.remove())
   }
 
   /** Cinta de impacto: cruza la conversación, nunca el tablero. */
@@ -334,7 +391,7 @@ export class MatchView {
     const { players } = this.state!
     for (const c of COLORS) {
       const p = players[c]
-      fill(this.el.rival[c], h('p', { class: 'rival-tags' }, h('span', { class: `tag tag-${c}` }, p.company), p.effort && h('span', { class: 'rival-effort' }, `Esfuerzo ${effortLabel(p.effort).toLowerCase()}`)), this.el.name[c])
+      fill(this.el.rival[c], h('p', { class: 'rival-tags' }, h('span', { class: `tag tag-${c}` }, p.company), effortIcon(p.effort), p.effort && h('span', { class: 'rival-effort' }, `Esfuerzo ${effortLabel(p.effort).toLowerCase()}`)), this.el.name[c])
       this.el.rival[c].setAttribute('aria-label', `${SIDE[c]}: ${p.modelLabel}`)
       this.el.rival[c].title = p.modelLabel
       this.paintMind(c)
@@ -370,7 +427,14 @@ export class MatchView {
     fill(this.el.oddsNote, h('span', {}, end ? 'Final' : mate ? `Mate en ${Math.abs(mate)}` : 'Opciones de ganar'), h('span', {}, `Jugada ${move}${config.maxMoves ? ` de ${config.maxMoves}` : ''}`))
   }
 
-  private paintMeters(): void { for (const c of COLORS) fill(this.el.meter[c], ...meter(this.state!, c)) }
+  private paintMeters(): void {
+    for (const c of COLORS) fill(this.el.meter[c], ...meter(this.state!, c))
+    // El consumo de la última respuesta llega con el resultado ya en pantalla.
+    const { players, tally } = this.state!
+    const costs = COLORS.map((c) => tally[c].usage?.cost ?? null)
+    fill(this.el.cost, h('p', { class: 'result-total' }, h('span', {}, 'Coste de la partida'), h('strong', {}, jointCost(costs))),
+      ...(costs.some((c) => c !== null) ? COLORS.map((c, i) => h('p', { class: `say-${c}` }, h('span', {}, posterName(players[c].modelLabel), effortIcon(players[c].effort)), h('strong', {}, dollars(costs[i]!)))) : []))
+  }
 
   /** Marcador con la partida en curso ya sumada, para no adelantar el resultado a la animación. */
   private score(): SeriesInfo['score'] | null {
@@ -411,7 +475,9 @@ export class MatchView {
       this.el.time[c].textContent = spent === null ? '0:00' : clock(spent)
       const left = on && limit ? Math.max(0, 1 - (spent ?? 0) / limit) : 0
       this.el.timeBar[c].style.transform = `scaleX(${left})`
-      this.el.status[c].toggleAttribute('data-hurry', on && limit > 0 && left < 0.2)
+      const hurried = on && limit > 0 && left < 0.2
+      if (hurried && !this.player && !this.el.status[c].hasAttribute('data-hurry')) sound.play('hurry')
+      this.el.status[c].toggleAttribute('data-hurry', hurried)
     }
   }
 
@@ -461,25 +527,20 @@ export class MatchView {
   }
 
   private paintChat(live: boolean): void {
-    const { chat } = this.el
-    const { exchanges } = this.state!
-    const pinned = !live || chat.scrollHeight - chat.scrollTop - chat.clientHeight < 60
-    const row = (exchange: Exchange) => {
-      const cell = (c: Color) => h('div', { class: `say say-${c}` }, ...exchange[c].map((text) => h('p', {}, h('span', { class: 'hidden-text' }, `${posterName(this.state!.players[c].modelLabel)}: `), `«${text}»`)))
-      return h('li', { class: 'exchange', 'data-long': Math.max(exchange.w.join('').length, exchange.b.join('').length) > LONG }, cell('w'), h('span', { class: 'exchange-number', 'aria-hidden': 'true' }, exchange.number), cell('b'))
-    }
-    if (!live) fill(chat, ...exchanges.map(row))
+    const { chat: box } = this.el
+    const { chat, players } = this.state!
+    const pinned = !live || box.scrollHeight - box.scrollTop - box.clientHeight < 60
+    const row = ({ color, text }: MatchState['chat'][number]) => h('li', { class: `line line-${color}`, 'data-asks': text.includes('?'), 'data-long': text.length > LONG },
+      h('span', { class: 'hidden-text' }, `${posterName(players[color].modelLabel)}: `), text)
+    if (!chat.length) fill(box, h('li', { class: 'chat-empty' }, 'Aún no se han dicho nada.'))
+    else if (!live) fill(box, ...chat.map(row))
     else {
-      if (chat.children.length === exchanges.length) chat.lastElementChild?.remove()
-      const latest = row(exchanges.at(-1)!)
-      const says = latest.querySelectorAll('p')
-      const newest = exchanges.at(-1)!.b.length ? says[says.length - 1] : says[exchanges.at(-1)!.w.length - 1]
-      newest?.classList.add('fresh')
-      chat.append(latest)
+      box.querySelector('.chat-empty')?.remove()
+      const latest = row(chat.at(-1)!)
+      latest.classList.add('fresh')
+      box.append(latest)
     }
-    if (!exchanges.length) fill(chat, h('li', { class: 'chat-empty' }, 'Aún no se han dicho nada.'))
-    else chat.querySelector('.chat-empty')?.remove()
-    if (pinned) chat.scrollTop = chat.scrollHeight
+    if (pinned) box.scrollTop = box.scrollHeight
   }
 
   private paintMoves(follow = false): void {
@@ -547,7 +608,7 @@ export class MatchView {
   private result(state: MatchState): void {
     const { winner, reason, lastWords } = state.end!
     const loser = winner && other(winner)
-    const farewell = lastWords ?? (loser ? state.exchanges.flatMap((e) => e[loser]).at(-1) : undefined)
+    const farewell = lastWords ?? (loser ? state.chat.findLast((line) => line.color === loser)?.text : undefined)
     const title = winner ? posterName(state.players[winner].modelLabel) : reason === 'stopped' ? 'Sin ganador' : 'Tablas'
     const name = h('h2', { class: 'result-name' })
     const full = Math.ceil(state.moves.length / 2)
@@ -556,17 +617,19 @@ export class MatchView {
     const [first, second] = COLORS.map((c) => posterName(state.players[c].modelLabel))
     const standing = score && `${going ? `Serie, partida ${this.series!.game} de ${this.series!.total}` : 'Serie terminada'}: ${first} gana ${score.w}, ${second} gana ${score.b}${score.draws ? `, ${score.draws} en tablas` : ''}.${going ? ' La siguiente empieza sola en unos segundos.' : ''}`
     fill(this.el.sheet,
-      h('div', { class: 'result-main', role: 'status' }, winner && h('p', { class: `tag tag-${winner}` }, 'Gana'), name),
+      h('div', { class: 'result-main', role: 'status' }, winner && h('p', { class: `tag tag-${winner}` }, 'Gana', effortIcon(state.players[winner].effort)), name),
       h('div', { class: 'result-side' },
         h('p', { class: 'result-reason' }, `${endReason(reason, winner, state.players)} ${full === 1 ? 'Una jugada.' : `${full} jugadas.`}`),
+        this.el.cost,
         standing && h('p', { class: 'result-series' }, standing),
         farewell && loser && h('p', { class: `result-words say-${loser}`, 'data-long': farewell.length > LONG }, h('span', {}, `${lastWords ? 'Últimas palabras' : 'Lo último que dijo'} ${lastWords ? 'de ' : ''}${posterName(state.players[loser].modelLabel)}`), `«${farewell}»`),
         h('div', { class: 'sheet-actions' },
           ...(this.player ? [] : [going
             ? h('button', { type: 'button', class: 'go', onclick: () => void this.send('/api/stop') }, 'Parar la serie')
             : h('button', { type: 'button', class: 'go', onclick: () => void this.rematch() }, score ? 'Repetir la serie' : 'Revancha')]),
-          h('button', { type: 'button', class: this.player ? 'go' : 'plain', onclick: () => { if (this.player) this.player.start(); else watch(this.log) } }, this.player ? 'Ver otra vez' : 'Repetición'),
+          h('button', { type: 'button', class: this.player ? 'go' : 'go go-ghost', onclick: () => { if (this.player) this.player.start(); else watch(this.log) } }, this.player ? 'Ver otra vez' : 'Ver repetición'),
           h('button', { type: 'button', class: 'plain', onclick: () => this.openData() }, 'Datos'),
+          h('button', { type: 'button', class: 'plain plain-history', onclick: openHistory }, 'Historial'),
           h('button', { type: 'button', class: 'plain', onclick: () => { if (this.player) return this.exitReplay(); if (this.series?.next) void this.send('/api/stop'); this.onNew() } }, this.player ? 'Salir' : 'Nuevo duelo'),
           h('button', { type: 'button', class: 'plain', onclick: () => { this.readingChat = true; this.paintSheet(); this.paintControls() } }, 'Pique'))))
     fitName(name, title, { width: name.clientWidth, height: name.clientHeight })

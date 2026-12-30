@@ -67,6 +67,7 @@ test('el historial junta la pareja aunque cambien de color y separa por esfuerzo
   assert.deepEqual([duel.a.label, duel.games, duel.winsA, duel.draws, duel.winsB, duel.whiteA], ['a', 3, 2, 1, 0, 1])
   assert.equal(Math.round(duel.score), 83)
   assert.deepEqual([duel.totalsB.cost, duel.totalsB.costPerGame, duel.totalsA.tokensPerGame, duel.totalsA.msPerMove], [2, 1, 100, 2000])
+  assert.deepEqual([duel.totalsA.unpriced, duel.totalsB.unpriced, duel.totalsB.uncounted, duel.totalsB.tokens], [0, 1, 0, 300], 'se sabe cuántas partidas no tienen coste')
   assert.deepEqual(rivals.map((r) => [r.key, r.games]), [['b|', 4], ['a|', 3], ['a|high', 1]])
   const { low, high } = margin(6, 10)
   assert.deepEqual([Math.round(low), Math.round(high)], [31, 83])

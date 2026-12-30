@@ -80,3 +80,33 @@ Entry format:
 **Why:** lo pidió el usuario; antes había descartado un ranking. El primer cálculo del margen (curvatura en un punto) solo acertaba el 90 % con diferencias grandes; promediando sobre la incertidumbre acierta entre el 93 y el 97 % en simulaciones de 3000 torneos por caso.
 **Evidence:** `test/elo.test.ts`; visto en el navegador a 1280 y 390 px con partidas reales e inventadas. Sin revisión independiente.
 **Next:** no tiene en cuenta la ventaja de las blancas; las series alternan colores.
+
+## 2026-12-30 · F-021 a F-023 · Charla con preguntas, celebración y sonidos
+**Decision:** el árbitro da una consigna por turno (preguntar, responder o reaccionar) con un tema al azar, y la frase sigue viajando en `make_move`. El ganador tiene un cartel a pantalla completa. Los sonidos se sintetizan con Web Audio y se silencian con ♪.
+**Why:** lo pidió el usuario: hablar de la partida quedaba poco creíble y podía dar pistas al rival. Así no hay llamadas extra al modelo. El audio estaba fuera del alcance; ahora entran los efectos, no las voces.
+**Evidence:** `test/match.test.ts`, `client/src/ui/ui.test.ts`; partida real Haiku 5.5-GPT-6 Luna de 6 jugadas en `results/F-021/charla-real.txt`; capturas en la misma carpeta, a 1366 y 390 px. Sonidos medidos sin saturar, no escuchados por una persona. Sin revisión independiente.
+**Next:** que el usuario oiga los sonidos y ajuste volumen o timbre. No hay celebración en tablas.
+
+## 2026-12-30 · F-024 a F-026 · Coste final, historial de videojuego y música
+**Decision:** el historial pasa a cuatro pestañas (clasificación, partidas, cara a cara, datos) con podio por ELO. Cada partida enseña su coste y se puede ver o preparar su revancha. La música se compone en el navegador y un único botón ♪ lo apaga todo.
+**Why:** lo pidió el usuario, que quiere que la aplicación parezca un videojuego. Eso cambia su decisión anterior de no tener ranking; el margen sigue a la vista y con menos de 10 partidas el puesto sale como provisional. La revancha abre la pantalla de inicio en vez de empezar sola, para no gastar cuota ni cortar un duelo en marcha.
+**Evidence:** `test/server.test.ts`; probado en Chrome a 1366 y 390 px con las 85 partidas reales; capturas en `results/F-024/`. Música medida (pico, volumen, silencio al apagarla), no escuchada por una persona.
+**Next:** que el usuario oiga la música. No hay volumen por separado para música y efectos.
+
+## 2026-12-30 · F-027 · Clasificación aparte, transiciones e iconos de esfuerzo
+**Decision:** la clasificación por ELO sale del historial y absorbe la tabla de datos, ahora ordenable. Los cambios de pantalla usan la View Transitions API con un barrido de los dos colores. El esfuerzo se ve como un medidor de una a cinco barras.
+**Why:** lo pidió el usuario: una pantalla compara modelos y la otra repasa partidas. La API nativa cubre también los `<dialog>` y evita dependencias; donde no existe, la pantalla cambia sin animación.
+**Evidence:** `client/src/ui/ui.test.ts` (orden); probado en Chrome a 1366 y 390 px y con movimiento reducido, con dos duelos en directo seguidos; capturas en `results/F-027/`.
+**Next:** en la tabla, el ELO se ordena por grupo cuando hay modelos sin rivales en común.
+
+## 2026-12-30 · F-021 a F-027 · Primera revisión y correcciones
+**Decision:** F-021, F-022 y F-025 en PASS; F-023 y F-027 en CONDITIONAL; F-024 y F-026 en REJECT. Corregidos todos los fallos que bloqueaban: silenciar corta también los efectos en marcha y los programados; ♪ está en «Datos», en el selector de modelos y en la carga; la música sigue a la partida al cargar o saltar; un coste desconocido sale como «Sin datos» o «Al menos»; la revancha deja la esquina vacía y avisa si el rival ya no está. También la barra de repetición llega al resultado y el consumo tardío entra en una repetición ya abierta.
+**Why:** las siete tareas se dejaron en In-Progress sin lanzar la revisión y por encima del límite de 3. La revancha podía gastar cuota en un duelo que nadie pidió: 41 de las 90 partidas guardadas usan modelos o conexiones que ya no están disponibles.
+**Evidence:** `progress/reviews/F-021-1.md` a `F-027-1.md`; pruebas nuevas en `client/src/ui/ui.test.ts` (silenciar, costes, revancha, orden de sucesos durante el barrido), `test/stats.test.ts`, `test/replay.test.ts` y `test/match.test.ts`; comprobado en Chrome sobre una copia, a 1366 y 390 px.
+**Next:** sin prueba automática la celebración, los temas de música y el botón: dependen del DOM, de animaciones y de audio real, y el proyecto no tiene un navegador de pruebas; se comprueban a mano en Chrome. Quedan leves: el turno de charla se guía por «?», y al salir de una repetición se vuelve al inicio aunque el directo haya acabado mientras tanto.
+
+## 2026-12-30 · F-021 a F-027 · PASS y cierre
+**Decision:** cerradas las siete tareas. En la segunda ronda, F-023, F-026 y F-027 en PASS; F-024 necesitó una tercera: la lista de modelos ya no se aplica con un selector abierto y la revancha se vuelve a comprobar al empezar.
+**Why:** al corregir la revancha, un cambio de disponibilidad con el selector abierto podía mezclar la conexión de uno con el modelo de otro.
+**Evidence:** `progress/reviews/F-023-2.md`, `F-024-2.md`, `F-024-3.md`, `F-026-2.md`, `F-027-2.md`; puerta abierta.
+**Next:** `refresh()` y `submit()` de `setup.ts` no tienen prueba automática porque dependen del DOM; se comprobaron en Chrome. Leves abiertos en `F-024-3.md`. Falta que el usuario oiga música y efectos, y que diga si los efectos deben callar con la pestaña oculta.

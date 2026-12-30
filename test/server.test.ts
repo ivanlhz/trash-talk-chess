@@ -54,6 +54,7 @@ test('servidor: rutas rotas, orígenes, direcciones MCP y partidas simultáneas'
     assert.equal(after.duels[0].whiteA, 1)
     const latest = after.played[0]
     assert.equal(latest.replay, true)
+    assert.deepEqual(latest.cost, { w: null, b: null }, 'sin consumo conocido el coste no se inventa')
     const log = await (await fetch(`${base}/api/games/${latest.id}`)).json() as any[]
     assert.deepEqual([log[0].type, log.at(-1).type, latest.san.length], ['start', log.at(-1).type === 'usage' ? 'usage' : 'end', 2])
     assert.equal(await raw('/api/games/..%2Fpartidas'), 404)
