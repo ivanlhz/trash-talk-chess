@@ -2,7 +2,7 @@ import { spawnSync, execFile } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import type { Billing, PlayerConfig, PlayerInfo, ProviderInfo } from '../shared/types.ts'
-import { acpAgent, opencodeBinary } from './agents/acp.ts'
+import { acpAgent, agyBinary, opencodeBinary } from './agents/acp.ts'
 import { claudeAgent } from './agents/claude.ts'
 import { codexAgent, codexHome } from './agents/codex.ts'
 import { openaiAgent } from './agents/openai.ts'
@@ -53,6 +53,27 @@ function listOpencode(): Promise<string[]> {
       if (error) opencodeModels = null
       resolve(error ? [] : stdout.split(/\r?\n/).filter((l) => /^[\w@.-]+\/\S+$/.test(l)))
     })
+  }))
+}
+/** «gemini-helium-high» es el modelo gemini-helium con esfuerzo alto: se juntan en uno. */
+export function agyModels(list: string): ProviderInfo['models'] {
+  const models = new Map<string, { id: string; label: string; efforts: string[] }>()
+  for (const [, id, effort, label] of list.matchAll(/^(gemini-\S+?)(?:-(low|medium|high|xhigh|max))?\t+(.+?)(?: \([^)]*\))?\s*$/gm)) {
+    const model = models.get(id!) ?? { id: id!, label: label!, efforts: [] }
+    if (effort) model.efforts = EFFORTS.filter((e) => e === effort || model.efforts.includes(e))
+    models.set(id!, model)
+  }
+  return [...models.values()]
+}
+
+let agyList: Promise<ProviderInfo['models']> | null = null
+function listAgy(): Promise<ProviderInfo['models']> {
+  return (agyList ??= new Promise((resolve) => {
+    execFile(agyBinary(), ['models'], { timeout: 20_000, windowsHide: true }, (error, stdout) => {
+      const models = error ? [] : agyModels(stdout)
+      if (!models.length) agyList = null
+      resolve(models)
+    }).stdin?.end()
   }))
 }
 const pretty = (id: string) => id.split('/').pop()!.replace(/-free$/, ' (gratis)')
@@ -111,11 +132,22 @@ const PROVIDERS: Provider[] = [
     create: codexAgent,
   },
   {
+    id: 'antigravity', label: 'Gemini · Antigravity', company: 'Google', accent: '#5b93ff', billing: 'subscription',
+    async probe() {
+      if (agyBinary() === 'agy' && !has('agy')) return { status: 'needs', hint: 'Instala Antigravity CLI desde antigravity.google.', models: [] }
+      const models = await listAgy()
+      return models.length
+        ? { status: 'ready', hint: 'Usa tu cuenta de Google en Antigravity.', models }
+        : { status: 'needs', hint: 'Antigravity no responde: abre «agy» en una terminal y comprueba la sesión y la conexión.', models: [] }
+    },
+    create: (ctx) => acpAgent(ctx, 'antigravity'),
+  },
+  {
     id: 'gemini', label: 'Gemini · CLI', company: 'Google', accent: '#5b93ff', billing: 'subscription', freeModel: true,
     async probe() {
       if (!has('gemini')) return { status: 'needs', hint: 'Instala Gemini CLI.', models: [] }
       if (!env('GOOGLE_CLOUD_PROJECT') && !env('GEMINI_API_KEY')) {
-        return { status: 'needs', hint: 'Tu cuenta de Google pide GOOGLE_CLOUD_PROJECT en .env. Alternativa: Gemini por OpenCode.', models: [] }
+        return { status: 'needs', hint: 'Google ya no admite cuentas personales aquí: usa Gemini · Antigravity. Con cuenta de empresa, añade GOOGLE_CLOUD_PROJECT a .env.', models: [] }
       }
       return { status: 'ready', hint: 'Usa tu sesión de Gemini CLI.', models: ['gemini-2.5-pro', 'gemini-2.5-flash'].map((id) => ({ id, label: id })) }
     },

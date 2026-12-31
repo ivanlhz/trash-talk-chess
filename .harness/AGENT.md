@@ -47,7 +47,8 @@ Conexiones comprobadas en esta máquina el 2026-12-28:
 - Claude: `claude -p` con entrada y salida `stream-json`. Funciona con la suscripción.
 - ChatGPT: `codex app-server` (JSON-RPC por stdio). Funciona con la suscripción.
 - OpenCode: la instalación global no tiene ejecutable. Se usa `node_modules/opencode-ai` y su modo `acp`.
-- Gemini CLI: el login actual pide `GOOGLE_CLOUD_PROJECT`. OpenCode tiene guardada una clave de Google.
+- Antigravity (`agy acp`, 2026-12-30): funciona con cuenta personal. Lee archivos y busca en internet sin preguntar, y `deny` no frena la búsqueda: cada jugador arranca con `--gemini-dir` propio y un hook que deniega toda herramienta que no sea del tablero. La sesión la guarda el sistema, no esa carpeta.
+- Gemini CLI: Google ya no admite cuentas personales (junio de 2026); con las de empresa pide `GOOGLE_CLOUD_PROJECT`. OpenCode tiene guardada una clave de Google.
 - Ollama: instalado, sin modelos. LM Studio: falta la aplicación.
 
 ## 2. Architecture

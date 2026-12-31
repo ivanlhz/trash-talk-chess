@@ -110,3 +110,27 @@ Entry format:
 **Why:** al corregir la revancha, un cambio de disponibilidad con el selector abierto podía mezclar la conexión de uno con el modelo de otro.
 **Evidence:** `progress/reviews/F-023-2.md`, `F-024-2.md`, `F-024-3.md`, `F-026-2.md`, `F-027-2.md`; puerta abierta.
 **Next:** `refresh()` y `submit()` de `setup.ts` no tienen prueba automática porque dependen del DOM; se comprobaron en Chrome. Leves abiertos en `F-024-3.md`. Falta que el usuario oiga música y efectos, y que diga si los efectos deben callar con la pestaña oculta.
+
+## 2026-12-30 · F-028 · Gemini por Antigravity
+**Decision:** conexión nueva con `agy acp`, sobre el mismo adaptador ACP que OpenCode. Cada jugador arranca con `--gemini-dir` en su carpeta temporal y con archivos, terminal y navegación denegados. Gemini CLI se queda solo para cuentas de empresa o con clave.
+**Why:** Google dejó de admitir cuentas personales en Gemini CLI en junio de 2026. Sin aislarlo, `agy` leyó un archivo de fuera de su carpeta sin pedir permiso: podría haber mirado los datos del rival.
+**Evidence:** partida real Gemini Helium medio-Gemini Hydrogen bajo a 5 jugadas en `results/F-028/partida-real.json`; lectura de un archivo ajeno permitida con la configuración normal y denegada con la del juego; `test/stats.test.ts` (lista de modelos).
+**Next:** sin comprobar qué pasa al agotar el límite semanal de la cuenta gratuita, la búsqueda web propia del agente ni los modelos de pago.
+
+## 2026-12-30 · F-028 · Primera revisión (REJECT) y corrección
+**Decision:** un hook `PreToolUse` deniega toda herramienta que no sea del tablero. Si el hook falla, el adaptador rechaza el turno al ver terminar una herramienta ajena. Los avisos «⚠» de `agy` cuentan como fallo técnico. La aprobación por ACP ya no mira los argumentos que escribe el modelo.
+**Why:** el revisor vio que el jugador podía buscar en internet: `permissions.deny` no cubre `search_web`, y `agy` deja pasar la herramienta si un hook falla.
+**Evidence:** `progress/reviews/F-028-1.md`; con el filtro, `search_web` denegada; sin él, turno rechazado; partida real de 4 jugadas con el filtro puesto; `test/stats.test.ts`.
+**Next:** leves abiertos: si se corta la red a media partida `agy` no avisa y decide el reloj; consultar los modelos deja un registro en `~/.gemini/antigravity-cli`. Sin ver el mensaje real de cuota agotada.
+
+## 2026-12-30 · F-028 · Segunda revisión (CONDITIONAL) y corrección
+**Decision:** si Antigravity termina una herramienta ajena al tablero, el adaptador cierra la sesión entera, también cuando ya había movido. La partida queda en pausa y al reintentar arranca un agente nuevo.
+**Why:** antes solo se rechazaba el turno: el proceso seguía vivo y podía mover con lo que había averiguado.
+**Evidence:** `progress/reviews/F-028-2.md`; `test/stats.test.ts` (un agente falso busca en internet y no llega a mover).
+**Next:** leves abiertos en `F-028-2.md`: un texto del modelo que empiece por «⚠» pausa la partida, y la aprobación rechazaría `make_move` si `agy` llegara a pedir permiso.
+
+## 2026-12-30 · F-028 · PASS y cierre
+**Decision:** cerrada. Gemini juega con cuenta personal a través de Antigravity.
+**Why:** la tercera revisión confirma que una trampa cierra la sesión y mata el proceso, antes o después de mover.
+**Evidence:** `progress/reviews/F-028-3.md`; puerta abierta.
+**Next:** el consumo de un turno cortado no se cuenta. Sin comprobar: cuota agotada real, macOS, Linux y modelos de pago.

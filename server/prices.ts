@@ -10,7 +10,7 @@ export type Rates = Record<string, Record<string, Rate>>
 const FILE = path.join(DATA, 'precios.json')
 const DAY = 86_400_000
 /** Sección del catálogo que corresponde a cada conexión. */
-const SECTION: Record<string, string> = { codex: 'openai', 'openai-api': 'openai', gemini: 'google', 'gemini-api': 'google' }
+const SECTION: Record<string, string> = { codex: 'openai', 'openai-api': 'openai', antigravity: 'google', gemini: 'google', 'gemini-api': 'google' }
 
 let rates: Rates = {}
 

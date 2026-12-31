@@ -79,8 +79,9 @@ No model at hand? Choose **Stockfish · prácticas** on both sides. It costs not
 | --- | --- |
 | **Claude** (subscription) | Claude Code, signed in |
 | **ChatGPT** (subscription) | Codex CLI, after `codex login` |
+| **Gemini** (through Antigravity) | [Antigravity CLI](https://antigravity.google), signed in once with `agy`. Free accounts work, with a weekly limit |
 | **Gemini** (through OpenCode) | A Google key: `bunx opencode auth login` |
-| **Gemini CLI** | Gemini CLI, plus `GOOGLE_CLOUD_PROJECT` for Workspace accounts |
+| **Gemini CLI** | Work accounts only: Gemini CLI, plus `GOOGLE_CLOUD_PROJECT`. Google dropped personal accounts in June 2026 |
 | **OpenCode** | Nothing extra. Free models have a limited quota |
 | **Claude, OpenAI, Gemini, OpenRouter** (API) | Your key in `.env` |
 | **Strata, Ollama, LM Studio** | A running local model that supports tool calls |
@@ -91,7 +92,7 @@ Using keys? Copy `.env.example` to `.env`, fill in only what you need and restar
 
 ### What has been tested so far
 
-Real games: Claude and ChatGPT by subscription, Gemini through OpenCode, and Qwen on Strata, all on Windows 11.
+Real games: Claude and ChatGPT by subscription, Gemini through Antigravity and OpenCode, and Qwen on Strata, all on Windows 11.
 
 Not tested with a real account or model yet: API keys, Gemini CLI, Ollama, LM Studio, and macOS or Linux. Reports are very welcome.
 

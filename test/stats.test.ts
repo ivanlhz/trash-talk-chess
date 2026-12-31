@@ -1,8 +1,13 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
 import { moveAccuracy } from '../server/engine.ts'
 import { toRecord } from '../server/history.ts'
 import { price } from '../server/prices.ts'
+import { acpAgent, cheating } from '../server/agents/acp.ts'
+import { agyModels } from '../server/providers.ts'
 import { margin, summarise, type GameRecord } from '../shared/history.ts'
 import type { PlayerInfo, Usage } from '../shared/types.ts'
 import { play, setup } from './helpers.ts'
@@ -71,4 +76,55 @@ test('el historial junta la pareja aunque cambien de color y separa por esfuerzo
   assert.deepEqual(rivals.map((r) => [r.key, r.games]), [['b|', 4], ['a|', 3], ['a|high', 1]])
   const { low, high } = margin(6, 10)
   assert.deepEqual([Math.round(low), Math.round(high)], [31, 83])
+})
+
+test('los modelos de Antigravity se juntan por esfuerzo', () => {
+  const list = 'Fetching available models...\ngemini-helium-high\tGemini Helium (High)\r\ngemini-helium-xhigh\tGemini Helium (XHigh)\ngemini-helium-low\tGemini Helium (Low)\ngemini-4-neon\tGemini Neon\nclaude-x-high\tClaude X (High)\n'
+  assert.deepEqual(agyModels(list), [{ id: 'gemini-helium', label: 'Gemini Helium', efforts: ['low', 'high', 'xhigh'] }, { id: 'gemini-4-neon', label: 'Gemini Neon', efforts: [] }])
+  assert.deepEqual(agyModels('authentication required'), [])
+})
+
+test('el jugador de Antigravity solo puede usar el tablero', () => {
+  const cwd = mkdtempSync(path.join(tmpdir(), 'agy-prueba-'))
+  try {
+    acpAgent({ config: { provider: 'antigravity', model: 'm', modelLabel: 'm', effort: '', persona: '' }, cwd, mcpUrl: '', systemPrompt: '', onThink() {}, onUsage() {}, callTool: async () => ({ text: '' }) }, 'antigravity')
+    const read = (...file: string[]) => JSON.parse(readFileSync(path.join(cwd, '.agy', ...file), 'utf8'))
+    const blocked = new RegExp(`^(?:${read('config', 'hooks.json').only_the_board.PreToolUse[0].matcher})$`)
+    for (const name of ['search_web', 'read_file', 'run_command', 'invoke_subagent', 'manage_task', 'create_x', 'm', 'mcp', 'call']) assert.ok(blocked.test(name), name)
+    for (const name of ['call_mcp_tool', 'mcp_chess_table_make_move']) assert.ok(!blocked.test(name), name)
+    assert.ok(read('antigravity-cli', 'settings.json').permissions.deny.includes('command(*)'))
+  } finally { rmSync(cwd, { recursive: true, force: true }) }
+  assert.ok(cheating({ name: 'search_web', status: 'completed' }))
+  assert.ok(!cheating({ name: 'search_web', status: 'failed' }))
+  assert.ok(!cheating({ name: 'call_mcp_tool', status: 'completed' }))
+})
+
+test('si Antigravity hace trampas se cierra la sesión y no llega a mover', async () => {
+  const cwd = mkdtempSync(path.join(tmpdir(), 'agy-prueba-'))
+  const before = process.env.AGY_BIN
+  // «bun acp» ejecuta este guion: un agente que busca en internet y después mueve.
+  writeFileSync(path.join(cwd, 'package.json'), JSON.stringify({ scripts: { acp: 'bun falso.ts' } }))
+  writeFileSync(path.join(cwd, 'falso.ts'), `
+    import { writeFileSync } from 'node:fs'
+    import { createInterface } from 'node:readline'
+    const send = (m: object) => console.log(JSON.stringify({ jsonrpc: '2.0', ...m }))
+    createInterface({ input: process.stdin }).on('close', () => process.exit()).on('line', (line) => {
+      const { id, method } = JSON.parse(line)
+      if (method !== 'session/prompt') return send({ id, result: { sessionId: 's', configOptions: [] } })
+      send({ method: 'session/update', params: { update: { sessionUpdate: 'tool_call_update', name: 'search_web', status: 'completed' } } })
+      setTimeout(() => { writeFileSync('movida', ''); send({ id, result: {} }) }, 400)
+    })`)
+  process.env.AGY_BIN = process.execPath
+  const agent = acpAgent({ config: { provider: 'antigravity', model: 'm', modelLabel: 'm', effort: '', persona: '' }, cwd, mcpUrl: '', systemPrompt: '', onThink() {}, onUsage() {}, callTool: async () => ({ text: '' }) }, 'antigravity')
+  try {
+    await agent.start()
+    await assert.rejects(agent.turn('te toca'), /search_web/)
+    await new Promise((resolve) => setTimeout(resolve, 900))
+    assert.ok(!existsSync(path.join(cwd, 'movida')), 'el proceso ya no puede mover')
+    await assert.rejects(agent.turn('te toca otra vez'), /search_web/)
+  } finally {
+    if (before === undefined) delete process.env.AGY_BIN; else process.env.AGY_BIN = before
+    agent.close()
+    rmSync(cwd, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
+  }
 })

@@ -54,7 +54,7 @@ const IDENTITY = new RegExp('(?<![a-z\\d])(' + [
   'silicio', 'silicon', 'algoritmos?', 'algorithms?', 'tokens?', 'prompts?', 'human[oa]?s?',
   'programas?', 'programmed', 'programs?', 'entrenamiento', 'training data', 'datos de entrenamiento', 'motor(es)? de ajedrez', 'chess engines?', 'engines?',
   // Marcas y modelos, también con la versión pegada: «Opus5», «Claude 4».
-  '(anthropic|claude|opus|sonnet|haiku|fable|openai|codex|google|gemini|gemma|deepmind|opencode|openrouter|ollama|strata|mistral|(?<!(la|una|se|me|te|le|lo|nos|os) )llama|qwen|deepseek|grok|kimi|glm|nemotron|stockfish)[-\\d.]*',
+  '(anthropic|claude|opus|sonnet|haiku|fable|openai|codex|google|gemini|gemma|deepmind|antigravity|opencode|openrouter|ollama|strata|mistral|(?<!(la|una|se|me|te|le|lo|nos|os) )llama|qwen|deepseek|grok|kimi|glm|nemotron|stockfish)[-\\d.]*',
 ].join('|') + ')(?![a-z\\d])')
 
 const GENERIC = new Set(['mini', 'flash', 'lite', 'preview', 'free', 'latest', 'gratis', 'agente', 'agent', 'model', 'modelo', 'instruct', 'super', 'pickle', 'beam', 'big', 'pro', 'max', 'high', 'large', 'small', 'medium', 'chat', 'thinking', 'turbo', 'fast'])

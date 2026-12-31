@@ -473,6 +473,23 @@
         "efectos"
       ],
       "notes": "PASS en progress/reviews/F-027-2.md"
+    },
+    {
+      "id": "F-028",
+      "title": "Conexión con Gemini por Antigravity",
+      "owner": "coder",
+      "state": "Done",
+      "priority": "P1",
+      "acceptance": [
+        "Se elige en Conexión y juega una partida real con la cuenta personal de Google, con esfuerzo, pensamiento y consumo",
+        "Los modelos salen de la cuenta y se juntan por esfuerzo",
+        "El jugador no puede leer archivos, ejecutar comandos ni navegar, y no toca los ajustes ni las conversaciones del usuario",
+        "Si falta instalarlo o iniciar sesión, se explica qué hacer; Gemini CLI avisa de que ya no admite cuentas personales"
+      ],
+      "keywords": [
+        "proveedores"
+      ],
+      "notes": "PASS en progress/reviews/F-028-3.md"
     }
   ]
 }
