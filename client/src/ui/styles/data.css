@@ -233,3 +233,18 @@
   .wordmark-row .link { padding: 0 6px; font-size: 14px; }
   .wordmark-row .mute { min-width: 36px; padding: 0 8px; }
 }
+
+.voices[aria-pressed='true'] { background: var(--ink); color: var(--bone); }
+:lang(en) .picker-option[aria-disabled] .picker-label::after { content: 'Unavailable'; }
+@media (max-width: 520px) {
+  .wordmark-row .wordmark-small { display: none; }
+  .match .control { padding-inline: 5px; }
+  .match[data-replay] .controls { overflow-x: auto; }
+}
+
+.share-game { width: min(440px, 94vw); border: 0; background: var(--ink); color: var(--bone); padding: 26px; }
+.share-game::backdrop { background: rgb(0 0 0 / 65%); }
+.share-game > * + * { margin-top: 16px; }
+.share-game input { width: 100%; padding: 8px; }
+.share-game h2 { font-size: 32px; font-stretch: 72%; }
+.share-game .link { color: inherit; }

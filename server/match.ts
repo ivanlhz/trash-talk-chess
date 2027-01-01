@@ -102,6 +102,7 @@ export class Match {
       config: this.players[color],
       cwd: this.deps.makeCwd(color, this.id),
       mcpUrl: this.deps.mcpUrl(this.tokens[color]),
+      language: this.config.language,
       systemPrompt: this.systemPrompt(color),
       onThink: (text) => this.think(color, text),
       onUsage: ({ cost, ...tokens }) => this.spend(color, tokens, cost),

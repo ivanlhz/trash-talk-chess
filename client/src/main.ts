@@ -1,3 +1,7 @@
+import { spectator } from './ui/share.ts'
+import { unpack } from '../../shared/spectator.ts'
+import { switchLanguage } from './ui/locale.ts'
+import { tr } from './ui/locale.ts'
 import '@fontsource-variable/archivo/wdth.css'
 import './ui/styles/base.css'
 import './ui/styles/setup.css'
@@ -13,8 +17,9 @@ import { SetupView } from './ui/setup.ts'
 import { transition } from './ui/transition.ts'
 import { Territory } from './ui/territory.ts'
 
+document.documentElement.lang = tr('es', 'en')
 const app = document.getElementById('app')!
-const offline = h('p', { class: 'offline', role: 'alert', hidden: true }, 'Sin conexión con el árbitro. Reintentando.')
+const offline = h('p', { class: 'offline', role: 'alert', hidden: true }, tr('Sin conexión con el árbitro. Reintentando.', 'Referee offline. Reconnecting.'))
 document.body.append(offline)
 
 const territory = new Territory(document.getElementById('territory') as HTMLCanvasElement)
@@ -44,7 +49,7 @@ function showSetup(): void {
 onWatch((events) => go(() => {
   closePanels()
   show('match')
-  match.replay(events, () => { showSetup(); connection.refresh() })
+  match.replay(events, () => { showSetup(); connection?.refresh() })
 }))
 
 // Empezar otra partida cortaría la que haya en marcha, o la serie.
@@ -97,7 +102,19 @@ function receive(message: Message): void {
   else match.push(message.event)
 }
 
-const connection = new Connection(inbox.receive, (online) => {
+if (spectator) {
+  try {
+    const events = await unpack(document.documentElement.dataset.replay || location.hash.slice(1))
+    show('match')
+    match.replay(events, () => location.reload())
+  } catch {
+    app.replaceChildren(h('div', { class: 'loading', role: 'alert' }, h('p', { class: 'wordmark' }, 'Trash Talk Chess'),
+      h('p', { class: 'loading-text' }, tr('Abre un enlace de partida válido.', 'Open a valid game link.')),
+      h('button', { class: 'go', onclick: switchLanguage }, tr('EN', 'ES'))))
+  }
+}
+
+const connection = spectator ? null : new Connection(inbox.receive, (online) => {
   clearTimeout(offlineTimer)
   if (online) offline.hidden = true
   else offlineTimer = window.setTimeout(() => { offline.hidden = false }, 1200)

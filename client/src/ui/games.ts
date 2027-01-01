@@ -3,7 +3,7 @@ import { pgnGame, pgnName, toPgn, type PgnGame } from '../../../shared/pgn.ts'
 import type { LoggedEvent, PlayerConfig } from '../../../shared/types.ts'
 import { h } from './dom.ts'
 
-async function fetchLog(id: string): Promise<LoggedEvent[]> {
+export async function fetchLog(id: string): Promise<LoggedEvent[]> {
   const response = await fetch(`/api/games/${id}`)
   if (!response.ok) throw new Error(String(response.status))
   return await response.json() as LoggedEvent[]

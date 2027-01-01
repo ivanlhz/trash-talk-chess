@@ -1,3 +1,4 @@
+import { tr } from './locale.ts'
 import type { Tape } from '../../../shared/replay.ts'
 import type { LoggedEvent } from '../../../shared/types.ts'
 import { h, sleep } from './dom.ts'
@@ -25,17 +26,17 @@ export class Replay {
   /** Cambia con cada orden: lo que estuviera en marcha se da por cancelado. */
   private epoch = 0
   private readonly toggleButton = h('button', { type: 'button', class: 'control control-toggle', onclick: () => this.toggle() })
-  private readonly speedButton = h('button', { type: 'button', class: 'control', 'aria-label': 'Velocidad', onclick: () => this.nextSpeed() })
-  private readonly slider = h('input', { type: 'range', class: 'scrub', min: 0, step: 1, 'aria-label': 'Ir a la jugada', oninput: () => this.seek(this.slider.valueAsNumber) })
+  private readonly speedButton = h('button', { type: 'button', class: 'control', 'aria-label': tr('Velocidad', 'Speed'), onclick: () => this.nextSpeed() })
+  private readonly slider = h('input', { type: 'range', class: 'scrub', min: 0, step: 1, 'aria-label': tr('Ir a la jugada', 'Go to move'), oninput: () => this.seek(this.slider.valueAsNumber) })
 
   constructor(stage: Stage, tape: Tape) {
     this.stage = stage
     this.tape = tape
     this.slider.max = String(tape.stops.length - 1)
     this.controls = [
-      h('button', { type: 'button', class: 'control', 'aria-label': 'Jugada anterior', onclick: () => this.step(-1) }, '‹'),
+      h('button', { type: 'button', class: 'control', 'aria-label': tr('Jugada anterior', 'Previous move'), onclick: () => this.step(-1) }, '‹'),
       this.toggleButton,
-      h('button', { type: 'button', class: 'control', 'aria-label': 'Jugada siguiente', onclick: () => this.step(1) }, '›'),
+      h('button', { type: 'button', class: 'control', 'aria-label': tr('Jugada siguiente', 'Next move'), onclick: () => this.step(1) }, '›'),
       h('label', { class: 'scrub-box' }, this.slider), this.speedButton,
     ]
     addEventListener('keydown', this.onKey)
@@ -130,9 +131,9 @@ export class Replay {
   private paint(): void {
     const { ply } = this
     const done = this.cursor >= this.tape.events.length
-    this.toggleButton.textContent = this.playing ? 'Pausa' : done ? 'Otra vez' : 'Seguir'
+    this.toggleButton.textContent = this.playing ? tr('Pausa', 'Pause') : done ? tr('Otra vez', 'Restart') : tr('Seguir', 'Resume')
     this.speedButton.textContent = `${this.speed}×`
     this.slider.value = String(ply)
-    this.slider.setAttribute('aria-valuetext', ply ? `Jugada ${Math.ceil(ply / 2)}, ${ply % 2 ? 'blancas' : 'negras'}` : 'Inicio')
+    this.slider.setAttribute('aria-valuetext', ply ? `${tr('Jugada ', 'Move ')}${Math.ceil(ply / 2)}, ${ply % 2 ? tr('blancas', 'white') : tr('negras', 'black')}` : tr('Inicio', 'Start'))
   }
 }

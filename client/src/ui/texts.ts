@@ -1,7 +1,8 @@
+import { tr } from './locale.ts'
 import { h } from './dom.ts'
 import type { Color, EndReason, PlayerInfo, Quality } from '../../../shared/types.ts'
 
-export const SIDE: Record<Color, string> = { w: 'Blancas', b: 'Negras' }
+export const SIDE: Record<Color, string> = { w: tr('Blancas', 'White'), b: tr('Negras', 'Black') }
 export const other = (c: Color): Color => (c === 'w' ? 'b' : 'w')
 
 /** Nombre para el cartel: sin la ruta del proveedor ni la coletilla de precio. */
@@ -11,12 +12,12 @@ export function posterName(label: string): string {
 }
 
 export const QUALITY: Record<Quality, { mark: string; label: string }> = {
-  brilliant: { mark: '!!', label: 'Brillante' },
-  best: { mark: '★', label: 'La mejor' },
-  good: { mark: '', label: 'Buena' },
-  inaccuracy: { mark: '?!', label: 'Imprecisa' },
-  mistake: { mark: '?', label: 'Error' },
-  blunder: { mark: '??', label: 'Pifia' },
+  brilliant: { mark: '!!', label: tr('Brillante', 'Brilliant') },
+  best: { mark: '★', label: tr('La mejor', 'Best') },
+  good: { mark: '', label: tr('Buena', 'Good') },
+  inaccuracy: { mark: '?!', label: tr('Imprecisa', 'Inaccuracy') },
+  mistake: { mark: '?', label: tr('Error', 'Mistake') },
+  blunder: { mark: '??', label: tr('Pifia', 'Blunder') },
 }
 
 // U+FE0E pide el dibujo de texto: sin él algunos sistemas pintan el peón como emoji.
@@ -31,12 +32,12 @@ export function figurine(san: string, color: Color): DocumentFragment {
   return out
 }
 
-const NAMES: Record<string, string> = { K: 'rey', Q: 'dama', R: 'torre', B: 'alfil', N: 'caballo' }
+const NAMES: Record<string, string> = { K: tr('rey', 'king'), Q: tr('dama', 'queen'), R: tr('torre', 'rook'), B: tr('alfil', 'bishop'), N: tr('caballo', 'knight') }
 /** La misma jugada, para lectores de pantalla. */
 export function spoken(san: string): string {
-  if (san.startsWith('O-O-O')) return 'enroque largo'
-  if (san.startsWith('O-O')) return 'enroque corto'
-  return san.replace(/^[KQRBN]/, (l) => `${NAMES[l]} `).replace('x', ' por ').replace(/=([QRBN])/, (_, l: string) => ` corona ${NAMES[l]}`).replace('+', ' jaque').replace('#', ' jaque mate')
+  if (san.startsWith('O-O-O')) return tr('enroque largo', 'queenside castle')
+  if (san.startsWith('O-O')) return tr('enroque corto', 'kingside castle')
+  return san.replace(/^[KQRBN]/, (l) => `${NAMES[l]} `).replace('x', tr(' por ', ' takes ')).replace(/=([QRBN])/, (_, l: string) => tr(` corona ${NAMES[l]}`, ` promotes to ${NAMES[l]}`)).replace('+', tr(' jaque', ' check')).replace('#', tr(' jaque mate', ' checkmate'))
 }
 
 export function clock(ms: number): string {
@@ -48,18 +49,18 @@ export function endReason(reason: EndReason, winner: Color | null, players: Reco
   const won = winner ? posterName(players[winner].modelLabel) : ''
   const lost = winner ? posterName(players[other(winner)].modelLabel) : ''
   switch (reason) {
-    case 'checkmate': return 'Jaque mate.'
-    case 'stalemate': return 'Rey ahogado: no quedaba ninguna jugada legal y el rey no estaba en jaque.'
-    case 'repetition': return 'La misma posición ha salido tres veces.'
-    case 'fifty': return 'Cincuenta jugadas seguidas sin capturas ni avances de peón.'
-    case 'material': return 'No quedan piezas suficientes para dar mate.'
-    case 'resign': return `${lost} abandona la partida.`
-    case 'time': return `A ${lost} se le acabó el tiempo de la jugada.`
-    case 'illegal': return `${lost} intentó cinco jugadas ilegales en el mismo turno.`
-    case 'silence': return `${lost} dejó de mover, aunque el árbitro le insistió.`
+    case 'checkmate': return tr('Jaque mate.', 'Checkmate.')
+    case 'stalemate': return tr('Rey ahogado: no quedaba ninguna jugada legal y el rey no estaba en jaque.', 'Stalemate. No legal moves and the king was not in check.')
+    case 'repetition': return tr('La misma posición ha salido tres veces.', 'Threefold repetition.')
+    case 'fifty': return tr('Cincuenta jugadas seguidas sin capturas ni avances de peón.', 'Fifty moves without a capture or pawn move.')
+    case 'material': return tr('No quedan piezas suficientes para dar mate.', 'Insufficient mating material.')
+    case 'resign': return tr(`${lost} abandona la partida.`, `${lost} resigns.`)
+    case 'time': return tr(`A ${lost} se le acabó el tiempo de la jugada.`, `${lost} ran out of time.`)
+    case 'illegal': return tr(`${lost} intentó cinco jugadas ilegales en el mismo turno.`, `${lost} tried five illegal moves in one turn.`)
+    case 'silence': return tr(`${lost} dejó de mover, aunque el árbitro le insistió.`, `${lost} stopped moving despite reminders.`)
     case 'judges': return winner
-      ? `Se llegó al límite de jugadas y ${won} tenía la mejor posición.`
-      : 'Se llegó al límite de jugadas con la posición igualada.'
-    case 'stopped': return 'Has terminado la partida antes de tiempo.'
+      ? tr(`Se llegó al límite de jugadas y ${won} tenía la mejor posición.`, `At the move limit ${won} had the better position.`)
+      : tr('Se llegó al límite de jugadas con la posición igualada.', 'The position was equal at the move limit.')
+    case 'stopped': return tr('Has terminado la partida antes de tiempo.', 'Game stopped early.')
   }
 }

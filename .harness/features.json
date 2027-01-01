@@ -490,6 +490,26 @@
         "proveedores"
       ],
       "notes": "PASS en progress/reviews/F-028-3.md"
+    },
+    {
+      "id": "F-029",
+      "title": "Pique contextual, voces, interfaz bilingüe y visor compartible",
+      "owner": "coder",
+      "state": "Verified",
+      "priority": "P1",
+      "acceptance": [
+        "Bromas sobre jugadas pasadas sin revelar planes",
+        "Voces opcionales por carácter con silencio general",
+        "Interfaz ES/EN independiente del idioma de la partida",
+        "Repetición por enlace y archivo sin conexiones al árbitro ni planes privados"
+      ],
+      "keywords": [
+        "chat",
+        "sonido",
+        "interfaz",
+        "repetición"
+      ],
+      "notes": "Pruebas y revisión en progress/results/F-029-1.md y progress/reviews/F-029-1.md"
     }
   ]
 }

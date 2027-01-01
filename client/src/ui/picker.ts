@@ -1,3 +1,4 @@
+import { tr } from './locale.ts'
 import { soundButton } from './audio.ts'
 import { fill, h } from './dom.ts'
 
@@ -23,7 +24,7 @@ export function openPicker({ title, over, options, selected, search, free, onPic
   const list = h('ul', { class: 'picker-list' })
   const input = search ? h('input', { class: 'picker-search', type: 'text', placeholder: search, 'aria-label': search, autocomplete: 'off', spellcheck: 'false' }) : null
   const dialog = h('dialog', { class: 'picker', 'aria-label': title },
-    h('header', { class: 'picker-head' }, h('h2', {}, title), soundButton('mute'), h('button', { type: 'button', class: 'link', onclick: () => dialog.close() }, 'Cerrar')),
+    h('header', { class: 'picker-head' }, h('h2', {}, title), soundButton('mute'), h('button', { type: 'button', class: 'link', onclick: () => dialog.close() }, tr('Cerrar', 'Close'))),
     input, list)
 
   const choose = (option: Option) => { dialog.close(); onPick(option) }
@@ -38,8 +39,8 @@ export function openPicker({ title, over, options, selected, search, free, onPic
     const found = options.filter((o) => { const text = plain(`${o.label} ${o.id}`); return words.every((w) => text.includes(w)) })
     const typed = input?.value.trim() ?? ''
     const rows = found.map(row)
-    if (free && typed && !options.some((o) => o.id === typed)) rows.unshift(row({ id: typed, label: typed, detail: 'Usar este nombre tal cual' }))
-    fill(list, ...(rows.length ? rows : [h('li', { class: 'picker-empty' }, free && !typed ? 'Escribe el nombre exacto del modelo.' : 'Nada coincide con esa búsqueda.')]))
+    if (free && typed && !options.some((o) => o.id === typed)) rows.unshift(row({ id: typed, label: typed, detail: tr('Usar este nombre tal cual', 'Use this exact name') }))
+    fill(list, ...(rows.length ? rows : [h('li', { class: 'picker-empty' }, free && !typed ? tr('Escribe el nombre exacto del modelo.', 'Enter the exact model name.') : tr('Nada coincide con esa búsqueda.', 'No results found.'))]))
   }
 
   const place = () => {

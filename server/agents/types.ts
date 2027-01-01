@@ -4,6 +4,7 @@ export interface ToolResult { text: string; isError?: boolean }
 
 export interface AgentContext {
   config: PlayerConfig
+  language?: 'es' | 'en'
   /** Carpeta vacía propia: el jugador no arranca dentro del proyecto. */
   cwd: string
   mcpUrl: string

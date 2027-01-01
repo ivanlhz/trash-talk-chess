@@ -1,10 +1,11 @@
+import { tr } from './locale.ts'
 import type { Billing } from '../../../shared/types.ts'
 
 export const NONE = '–'
-const compact = new Intl.NumberFormat('es', { notation: 'compact', maximumFractionDigits: 1 })
-const decimal = new Intl.NumberFormat('es', { maximumFractionDigits: 1 })
-const cents = new Intl.NumberFormat('es', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-const tiny = new Intl.NumberFormat('es', { maximumSignificantDigits: 2 })
+const compact = new Intl.NumberFormat(tr('es', 'en'), { notation: 'compact', maximumFractionDigits: 1 })
+const decimal = new Intl.NumberFormat(tr('es', 'en'), { maximumFractionDigits: 1 })
+const cents = new Intl.NumberFormat(tr('es', 'en'), { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+const tiny = new Intl.NumberFormat(tr('es', 'en'), { maximumSignificantDigits: 2 })
 
 export const amount = (n: number | null): string => (n === null ? NONE : compact.format(n))
 export const percent = (n: number | null): string => (n === null ? NONE : `${decimal.format(n)} %`)
@@ -16,7 +17,7 @@ export function jointCost(costs: (number | null)[]): string {
 }
 /** Suma a la que le faltan `missing` datos: sin ninguno no se inventa un cero. */
 export const atLeast = (sum: number | null, missing: number, format: (n: number) => string): string =>
-  sum === null ? 'Sin datos' : missing ? `Al menos ${format(sum)}` : format(sum)
+  sum === null ? tr('Sin datos', 'Unknown') : missing ? tr(`Al menos ${format(sum)}`, `At least ${format(sum)}`) : format(sum)
 export function duration(ms: number | null): string {
   if (ms === null) return NONE
   const seconds = ms / 1000
@@ -28,9 +29,9 @@ export function duration(ms: number | null): string {
 /** Qué significa el coste de cada rival: nunca se da por cobrado lo que cubre una suscripción. */
 export function costNote(name: string, billing: Billing): string {
   switch (billing) {
-    case 'subscription': return `${name} juega con tu suscripción: el coste es lo que valdría por API, no un cargo.`
-    case 'api': return `${name} se paga por uso: el coste es una estimación con la tarifa pública.`
-    case 'local': return `${name} corre en tu equipo: no cuesta dinero.`
-    case 'unknown': return `${name} se conecta por su cuenta y no dice lo que gasta.`
+    case 'subscription': return tr(`${name} juega con tu suscripción: el coste es lo que valdría por API, no un cargo.`, `${name} uses your subscription. The estimate shows equivalent API costs.`)
+    case 'api': return tr(`${name} se paga por uso: el coste es una estimación con la tarifa pública.`, `${name} is billed by usage. The estimate uses public rates.`)
+    case 'local': return tr(`${name} corre en tu equipo: no cuesta dinero.`, `${name} runs locally for free.`)
+    case 'unknown': return tr(`${name} se conecta por su cuenta y no dice lo que gasta.`, `${name} connects independently and does not report costs.`)
   }
 }

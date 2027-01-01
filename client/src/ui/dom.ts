@@ -1,3 +1,4 @@
+import { tr } from './locale.ts'
 type Child = Node | string | number | null | undefined | false
 type Props = Record<string, unknown>
 
@@ -25,6 +26,6 @@ export const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
 export async function post(route: string, body: unknown = {}): Promise<any> {
   const response = await fetch(route, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
   const data = await response.json().catch(() => ({}))
-  if (!response.ok) throw new Error(data.error ?? 'El árbitro no ha respondido.')
+  if (!response.ok) throw new Error(data.error ?? tr('El árbitro no ha respondido.', 'The referee did not respond.'))
   return data
 }

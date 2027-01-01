@@ -1,3 +1,6 @@
+import { tr } from './locale.ts'
+import { localizeSetup } from './providerLabels.ts'
+import { switchLanguage } from './locale.ts'
 import type { Color, MatchConfig, PlayerConfig, ProviderInfo } from '../../../shared/types.ts'
 import { sound, soundButton } from './audio.ts'
 import { rematchPlayer, restore, usable, withModel, type SetupData } from './choice.ts'
@@ -30,12 +33,12 @@ export class SetupView {
   private data: SetupData | null = null
   private players: Record<Color, PlayerConfig> = { w: { ...EMPTY }, b: { ...EMPTY } }
   private settings: Settings = { language: 'es', moveSeconds: 300, maxMoves: 60, games: 1 }
-  private readonly corners: Record<Color, HTMLElement> = { w: h('section', { class: 'corner corner-w', 'aria-label': 'Esquina de las blancas' }), b: h('section', { class: 'corner corner-b', 'aria-label': 'Esquina de las negras' }) }
+  private readonly corners: Record<Color, HTMLElement> = { w: h('section', { class: 'corner corner-w', 'aria-label': tr('Esquina de las blancas', 'White corner') }), b: h('section', { class: 'corner corner-b', 'aria-label': tr('Esquina de las negras', 'Black corner') }) }
   private readonly notice = h('p', { class: 'setup-notice', role: 'alert' })
   /** Rivales pedidos para una revancha, hasta comprobar con el árbitro si siguen disponibles. */
   private wanted: Record<Color, PlayerConfig> | null = null
   private warning = ''
-  private readonly start = h('button', { type: 'submit', class: 'go' }, 'Empezar el duelo')
+  private readonly start = h('button', { type: 'submit', class: 'go' }, tr('Empezar el duelo', 'Start duel'))
   private readonly form: HTMLFormElement
 
   constructor(territory: Territory, onStarted: (invites: { color: Color; url: string }[]) => void) {
@@ -58,15 +61,15 @@ export class SetupView {
     this.territory.setThinking(null)
     if (this.data) { this.render(); void this.refresh(); return }
     fill(this.root, soundButton('mute sound-alone'), h('div', { class: 'loading', role: 'status' },
-      h('p', { class: 'wordmark' }, 'Trash Talk Chess'), h('p', { class: 'loading-text' }, 'Buscando rivales en este equipo')))
+      h('p', { class: 'wordmark' }, 'Trash Talk Chess'), h('p', { class: 'loading-text' }, tr('Buscando rivales en este equipo', 'Looking for players on this computer'))))
     try {
       const response = await fetch('/api/setup')
       if (!response.ok) throw new Error(String(response.status))
-      this.data = await response.json() as SetupData
+      this.data = localizeSetup(await response.json() as SetupData)
     } catch {
       fill(this.root, soundButton('mute sound-alone'), h('div', { class: 'loading', role: 'alert' },
-        h('p', { class: 'wordmark' }, 'Trash Talk Chess'), h('p', { class: 'loading-text' }, 'El árbitro no responde. Comprueba que el servidor sigue abierto.'),
-        h('button', { type: 'button', class: 'go', onclick: () => void this.show() }, 'Reintentar')))
+        h('p', { class: 'wordmark' }, 'Trash Talk Chess'), h('p', { class: 'loading-text' }, tr('El árbitro no responde. Comprueba que el servidor sigue abierto.', 'Referee offline. Check that the server is running.')),
+        h('button', { type: 'button', class: 'go', onclick: () => void this.show() }, tr('Reintentar', 'Retry'))))
       return
     }
     this.choose()
@@ -79,7 +82,7 @@ export class SetupView {
     try {
       const response = await fetch('/api/setup')
       if (!response.ok) return
-      this.data = await response.json() as SetupData
+      this.data = localizeSetup(await response.json() as SetupData)
       // Con un selector abierto, cambiar la conexión mezclaría la nueva con un modelo de la anterior.
       if (!this.root.isConnected || this.root.contains(document.activeElement) || document.querySelector('dialog[open]')) return
       if (this.wanted) this.choose()
@@ -136,21 +139,21 @@ export class SetupView {
   private render(): void {
     const number = (key: 'moveSeconds' | 'maxMoves' | 'games', label: string, max: number, min = 0) => h('label', { class: 'term' }, h('span', {}, label),
       h('input', {
-        type: 'number', min, max, step: 1, required: true, value: this.settings[key], 'aria-description': min ? 'Alternan los colores' : '0 quita el límite',
+        type: 'number', min, max, step: 1, required: true, value: this.settings[key], 'aria-description': min ? tr('Alternan los colores', 'Colors alternate') : tr('0 quita el límite', '0 removes the limit'),
         oninput: (event: Event) => { const n = (event.target as HTMLInputElement).valueAsNumber; if (Number.isFinite(n)) { this.settings[key] = n; this.save() } },
       }))
     fill(this.form,
-      h('fieldset', { class: 'term' }, h('legend', {}, 'Se pican en'), this.radios('idioma', [{ id: 'es', label: 'Español' }, { id: 'en', label: 'Inglés' }], this.settings.language, (id) => { this.settings.language = id as 'es' | 'en'; this.save() })),
-      number('moveSeconds', 'Segundos por jugada', 3600),
-      number('maxMoves', 'Límite de jugadas', 300),
-      h('p', { class: 'term-hint' }, 'Con 0 no hay límite.'),
-      number('games', 'Partidas seguidas', 50, 1),
+      h('fieldset', { class: 'term' }, h('legend', {}, tr('Se pican en', 'Banter language')), this.radios('idioma', [{ id: 'es', label: tr('Español', 'Spanish') }, { id: 'en', label: tr('Inglés', 'English') }], this.settings.language, (id) => { this.settings.language = id as 'es' | 'en'; this.save() })),
+      number('moveSeconds', tr('Segundos por jugada', 'Seconds per move'), 3600),
+      number('maxMoves', tr('Límite de jugadas', 'Move limit'), 300),
+      h('p', { class: 'term-hint' }, tr('Con 0 no hay límite.', '0 for unlimited.')),
+      number('games', tr('Partidas seguidas', 'Games in a row'), 50, 1),
       this.notice, this.start)
     this.notice.textContent = this.warning
     fill(this.root,
-      h('div', { class: 'wordmark-row' }, h('p', { class: 'wordmark wordmark-small' }, 'Trash Talk Chess'), h('button', { type: 'button', class: 'link', onclick: openRanking }, 'Clasificación'), h('button', { type: 'button', class: 'link', onclick: openHistory }, 'Historial'), soundButton('mute')),
+      h('div', { class: 'wordmark-row' }, h('p', { class: 'wordmark wordmark-small' }, 'Trash Talk Chess'), h('button', { type: 'button', class: 'link', onclick: openRanking }, tr('Clasificación', 'Rankings')), h('button', { type: 'button', class: 'link', onclick: openHistory }, tr('Historial', 'History')), h('button', { type: 'button', class: 'link', onclick: switchLanguage, title: tr('Interfaz en inglés', 'Spanish interface') }, tr('EN', 'ES')), soundButton('mute')),
       this.corners.w, this.corners.b,
-      h('button', { type: 'button', class: 'swap', onclick: () => this.swap() }, 'Cambiar lados'),
+      h('button', { type: 'button', class: 'swap', onclick: () => this.swap() }, tr('Cambiar lados', 'Swap sides')),
       this.form)
     this.paint('w')
     this.paint('b')
@@ -175,12 +178,12 @@ export class SetupView {
       h('p', { class: 'corner-side' }, h('span', { class: 'corner-king', 'aria-hidden': 'true' }, figure('K', color)), SIDE[color]),
       h('div', { class: 'poster' }, h('p', { class: 'tag' }, provider.company), h('h2', { class: 'poster-name' })),
       h('div', { class: 'fields' },
-        field('Conexión', opener('provider', provider.label, 'Cambiar conexión', () => this.pickProvider(color))),
-        field('Modelo', opener('model', player.modelLabel || 'Elige un modelo', 'Cambiar modelo', () => this.pickModel(color))),
+        field(tr('Conexión', 'Connection'), opener('provider', provider.label, tr('Cambiar conexión', 'Change connection'), () => this.pickProvider(color))),
+        field(tr('Modelo', 'Model'), opener('model', player.modelLabel || tr('Elige un modelo', 'Choose a model'), tr('Cambiar modelo', 'Change model'), () => this.pickModel(color))),
         model?.efforts?.length
-          ? field('Esfuerzo', this.radios(`esfuerzo-${color}`, model.efforts.map((id) => ({ id, label: effortLabel(id), icon: effortIcon(id) })), player.effort, (effort) => { this.players[color] = { ...this.players[color], effort }; this.save() }))
+          ? field(tr('Esfuerzo', 'Effort'), this.radios(`esfuerzo-${color}`, model.efforts.map((id) => ({ id, label: effortLabel(id), icon: effortIcon(id) })), player.effort, (effort) => { this.players[color] = { ...this.players[color], effort }; this.save() }))
           : null,
-        field('Carácter', this.radios(`caracter-${color}`, personas, player.persona, (persona) => { this.players[color] = { ...this.players[color], persona }; this.save() })),
+        field(tr('Carácter', 'Personality'), this.radios(`caracter-${color}`, personas, player.persona, (persona) => { this.players[color] = { ...this.players[color], persona }; this.save() })),
         h('p', { class: 'field-hint' }, provider.hint)))
     if (focus) corner.querySelector<HTMLElement>(`[data-key="${focus}"]`)?.focus()
 
@@ -194,7 +197,7 @@ export class SetupView {
     if (!this.data || !this.root.isConnected) return
     for (const color of ['w', 'b'] as const) {
       const name = this.corners[color].querySelector<HTMLElement>('.poster-name')
-      if (name) fitName(name, posterName(this.players[color].modelLabel || '¿Quién?'), { width: name.clientWidth, height: name.clientHeight })
+      if (name) fitName(name, posterName(this.players[color].modelLabel || tr('¿Quién?', 'Who?')), { width: name.clientWidth, height: name.clientHeight })
     }
   }
 
@@ -203,7 +206,7 @@ export class SetupView {
   private pickProvider(color: Color): void {
     const order = { ready: 0, external: 1, needs: 2 }
     openPicker({
-      title: `¿Quién juega con ${SIDE[color].toLowerCase()}?`, over: this.corners[color], selected: this.players[color].provider,
+      title: tr(`¿Quién juega con ${SIDE[color].toLowerCase()}?`, `Who plays ${SIDE[color].toLowerCase()}?`), over: this.corners[color], selected: this.players[color].provider,
       options: [...this.data!.providers].sort((a, b) => order[a.status] - order[b.status])
         .map((p) => ({ id: p.id, label: p.label, detail: p.hint, accent: p.accent, disabled: p.status === 'needs' })),
       onPick: ({ id }) => this.change(color, this.pick(id, this.players[color].persona)),
@@ -214,8 +217,8 @@ export class SetupView {
     const provider = this.provider(this.players[color].provider)!
     const free = provider.freeModel ?? false
     openPicker({
-      title: `Modelos de ${provider.label}`, over: this.corners[color], selected: this.players[color].model, options: provider.models, free,
-      search: provider.models.length > SEARCH_FROM ? `Buscar entre ${provider.models.length} modelos` : free ? 'Escribe un nombre' : undefined,
+      title: tr(`Modelos de ${provider.label}`, `Models for ${provider.label}`), over: this.corners[color], selected: this.players[color].model, options: provider.models, free,
+      search: provider.models.length > SEARCH_FROM ? tr(`Buscar entre ${provider.models.length} modelos`, `Search ${provider.models.length} models`) : free ? tr('Escribe un nombre', 'Enter a name') : undefined,
       onPick: ({ id, label }) => this.change(color, withModel(this.players[color], provider.models.find((m) => m.id === id) ?? { id, label })),
     })
   }
@@ -238,14 +241,14 @@ export class SetupView {
       if (this.warning) return
     }
     const empty = (['w', 'b'] as const).find((c) => !this.players[c].model)
-    if (empty) { this.notice.textContent = `Falta elegir el modelo de las ${SIDE[empty].toLowerCase()}.`; return }
+    if (empty) { this.notice.textContent = tr(`Falta elegir el modelo de las ${SIDE[empty].toLowerCase()}.`, `Choose a model for ${SIDE[empty].toLowerCase()}.`); return }
     this.start.disabled = true
     this.save()
     try {
       const { invites } = await post('/api/match', this.config())
       this.onStarted(invites)
     } catch (error) {
-      this.notice.textContent = `No se ha podido empezar: ${error instanceof Error ? error.message : 'error desconocido'}`
+      this.notice.textContent = `${tr('No se ha podido empezar: ', 'Could not start: ')}${error instanceof Error ? error.message : tr('error desconocido', 'unknown error')}`
     } finally {
       this.start.disabled = false
     }

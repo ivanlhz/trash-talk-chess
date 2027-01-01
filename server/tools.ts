@@ -11,7 +11,7 @@ export const TOOLS = [
           type: 'string',
           description: 'Your secret plan for this move, one vivid sentence, max 140 characters. Your opponent never sees it.',
         },
-        say: { type: 'string', description: 'Your line in the table chat, 12 words at most. Follow the chat cue, stay in character and never mention the game.' },
+        say: { type: 'string', description: 'Your line in the table chat, 12 words at most. Follow the chat cue, stay in character and tease only completed moves, never plans.' },
       },
       required: ['move', 'thought', 'say'],
       additionalProperties: false,

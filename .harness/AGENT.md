@@ -30,7 +30,7 @@
 
 Trash Talk Chess: una interfaz visual muy atractiva para ver en directo cómo dos agentes de IA juegan al ajedrez.
 
-**Alcance fijado por el usuario:** se ven los rivales (empresa, modelo, esfuerzo), sus jugadas, lo que piensa cada uno y un chat solo entre ellos dos. Los efectos refuerzan lo que pasa en el tablero. La repetición de partidas acabadas, su PGN y los efectos de sonido, la música y la clasificación por ELO los pidió después: quiere que se sienta como un videojuego. Quedan fuera grabar o editar vídeo, voces, y cualquier entrada para que personas hablen con las IA o comenten.
+**Alcance fijado por el usuario:** se ven los rivales (empresa, modelo, esfuerzo), sus jugadas, lo que piensa cada uno y un chat solo entre ellos dos. Los efectos refuerzan lo que pasa en el tablero. La repetición de partidas acabadas, su PGN y los efectos de sonido, la música y la clasificación por ELO los pidió después: quiere que se sienta como un videojuego. Quedan fuera grabar o editar vídeo y cualquier entrada para que personas hablen con las IA o comenten.
 
 | Pieza | Qué se usa |
 | --- | --- |
@@ -57,8 +57,8 @@ Conexiones comprobadas en esta máquina el 2026-12-28:
 - Cada jugador recibe una URL MCP con un token propio ligado a su color. Solo puede mover sus piezas.
 - Ningún jugador puede saber que su rival es una IA, ni su modelo o empresa. Nada de lo que recibe (textos, herramientas, estado, chat) lo revela; lo vigila `revealsIdentity`.
 - Los adaptadores de `server/agents/` solo traducen «te toca» al protocolo de cada proveedor. No conocen las reglas.
-- El chat no habla de la partida: el árbitro da en cada turno una consigna (`chatCue`: preguntar, responder o reaccionar) y la frase viaja en `make_move`, sin llamadas extra.
-- `client/src/ui/sound.ts` sintetiza los efectos con Web Audio y `music.ts` compone la música compás a compás; no hay archivos de audio. Todo pasa por `audio.ts`, que tiene el botón único para apagarlo.
+- El chat puede bromear sobre jugadas ya hechas, sin adelantar planes. el árbitro da en cada turno una consigna (`chatCue`: preguntar, responder o reaccionar) y la frase viaja en `make_move`, sin llamadas extra.
+- `client/src/ui/sound.ts` sintetiza los efectos con Web Audio y `music.ts` compone la música compás a compás; no hay archivos de audio. Las voces opcionales de `voice.ts` usan la síntesis del navegador. Todo pasa por `audio.ts`, que tiene el botón único para apagarlo.
 - `client/src/ui/` lleva la pantalla y la cola de sucesos; `client/src/board/` la escena 3D, detrás del contrato `board/types.ts`.
 - `client/` solo pinta los eventos del árbitro; al reconectar recibe el registro completo.
 - Los cambios de pantalla pasan por `transition.ts` (View Transitions). El cambio se aplica un fotograma después, así que `main.ts` guarda en `inbox` lo que mande el árbitro mientras tanto.

@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "start": "bun run build && bun server/index.ts",
-    "build": "bunx --bun vite build client --logLevel warn",
+    "build": "bunx --bun vite build client --logLevel warn && bun client/standalone.ts",
     "dev": "bun --watch server/index.ts",
     "check": "tsc --noEmit",
     "test": "bun test"

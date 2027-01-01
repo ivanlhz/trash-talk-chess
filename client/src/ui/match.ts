@@ -1,3 +1,7 @@
+import { share, spectator } from './share.ts'
+import { switchLanguage } from './locale.ts'
+import { tr } from './locale.ts'
+import { silence, speak, voiceButton } from './voice.ts'
 import { makeTape } from '../../../shared/replay.ts'
 import type { Color, LoggedEvent, MatchConfig, PlayerInfo, SeriesInfo } from '../../../shared/types.ts'
 import type { Board, CreateBoard } from '../board/types.ts'
@@ -72,12 +76,13 @@ export class MatchView {
     oddsNote: h('p', { class: 'odds-note' }),
     seriesNote: h('p', { class: 'odds-series', hidden: true }),
     board: h('div', { class: 'board' }),
-    chat: h('ol', { class: 'chat', role: 'log', 'aria-label': 'Conversación entre las dos IA', tabindex: '0' }),
+    chat: h('ol', { class: 'chat', role: 'log', 'aria-label': tr('Conversación entre las dos IA', 'Conversation between the two AIs'), tabindex: '0' }),
     sheet: h('div', { class: 'sheet' }),
     fx: h('div', { class: 'fx', 'aria-hidden': 'true' }),
-    moves: h('ol', { class: 'moves', 'aria-label': 'Jugadas', tabindex: '0' }),
+    moves: h('ol', { class: 'moves', 'aria-label': tr('Jugadas', 'Moves'), tabindex: '0' }),
     controls: h('div', { class: 'controls' }),
-    dataButton: h('button', { type: 'button', class: 'control', onclick: () => this.openData() }, 'Datos'),
+    dataButton: h('button', { type: 'button', class: 'control', onclick: () => this.openData() }, tr('Datos', 'Stats')),
+    voice: voiceButton(),
     soundButton: soundButton('control'),
     cost: h('div', { class: 'result-cost' }),
     viewButton: h('button', { type: 'button', class: 'control', onclick: () => this.toggleView() }),
@@ -101,7 +106,7 @@ export class MatchView {
     new ResizeObserver(() => this.fitNames()).observe(this.root)
     new ResizeObserver(() => { this.el.moves.scrollLeft = this.el.moves.scrollWidth }).observe(this.el.moves)
     setInterval(() => this.tick(), 250)
-    fill(el.controls, el.soundButton, el.dataButton, el.viewButton, el.stopButton)
+    fill(el.controls, el.voice, el.soundButton, el.dataButton, el.viewButton, el.stopButton)
     this.paintControls()
   }
 
@@ -126,8 +131,8 @@ export class MatchView {
       hold: (on) => this.hold(on),
     }, tape)
     this.root.dataset.replay = ''
-    fill(this.el.controls, ...player.controls, this.el.soundButton, this.el.dataButton, this.el.viewButton,
-      h('button', { type: 'button', class: 'control', onclick: () => this.exitReplay() }, 'Salir'))
+    fill(this.el.controls, ...player.controls, this.el.voice, this.el.soundButton, this.el.dataButton, this.el.viewButton,
+      spectator ? h('button', { class: 'control', onclick: switchLanguage }, tr('EN', 'ES')) : h('button', { type: 'button', class: 'control', onclick: () => this.exitReplay() }, tr('Salir', 'Exit')))
     player.start()
   }
 
@@ -144,11 +149,12 @@ export class MatchView {
     this.player?.close()
     this.player = null
     delete this.root.dataset.replay
-    fill(this.el.controls, this.el.soundButton, this.el.dataButton, this.el.viewButton, this.el.stopButton)
+    fill(this.el.controls, this.el.voice, this.el.soundButton, this.el.dataButton, this.el.viewButton, this.el.stopButton)
     this.leave()
   }
 
   private hold(on: boolean): void {
+    if (on) silence()
     if (on) this.heldAt ??= Date.now() - this.origin
     else if (this.heldAt !== null) { this.origin = Date.now() - this.heldAt; this.heldAt = null }
   }
@@ -158,6 +164,7 @@ export class MatchView {
   }
 
   clear(): void {
+    silence()
     this.queue.clear()
     this.state = null
     this.invites = []
@@ -223,6 +230,9 @@ export class MatchView {
     if (effect && !hurry && event.type !== 'move') sound.play(effect)
     if (event.type === 'move' || event.type === 'eval' || event.type === 'illegal' || event.type === 'usage' || event.type === 'end') { this.paintMeters(); this.stats?.refresh() }
     if (state.chat.length !== before) {
+      const line = state.chat.at(-1)!
+      if (!hurry && sound.on) speak(line, state.players[line.color], state.config.language)
+      if (spectator) this.paintMind(line.color)
       this.paintChat(true)
       if (!hurry && event.type === 'move') sound.play('chat')
     }
@@ -252,8 +262,8 @@ export class MatchView {
         this.el.news.textContent = `${posterName(state.players[event.color].modelLabel)}: ${spoken(event.san)}`
         if (hurry) break
         if (event.mate || event.check) sound.play(event.mate ? 'mate' : 'check')
-        if (event.mate) this.strip('mate', 'Jaque mate', '', event.color)
-        else if (event.check) this.strip('check', 'Jaque', `${posterName(state.players[event.color].modelLabel)} amenaza al rey`, event.color)
+        if (event.mate) this.strip('mate', tr('Jaque mate', 'Checkmate'), '', event.color)
+        else if (event.check) this.strip('check', tr('Jaque', 'Check'), tr(`${posterName(state.players[event.color].modelLabel)} amenaza al rey`, `${posterName(state.players[event.color].modelLabel)} threatens the king`), event.color)
         break
       }
       case 'eval': {
@@ -265,15 +275,15 @@ export class MatchView {
         if (hurry || !played || !event.quality) break
         this.board!.showQuality(event.quality, played.move.to)
         const { color, san } = played.move
-        if (event.quality === 'blunder') this.strip('blunder', 'Pifia', event.best ? [figurine(san, color), '. Lo bueno era ', figurine(event.best, color)] : [figurine(san, color)], color)
-        if (event.quality === 'brilliant') this.strip('brilliant', 'Brillante', [figurine(san, color)], color)
+        if (event.quality === 'blunder') this.strip('blunder', tr('Pifia', 'Blunder'), event.best ? [figurine(san, color), tr('. Lo bueno era ', '. Best move was '), figurine(event.best, color)] : [figurine(san, color)], color)
+        if (event.quality === 'brilliant') this.strip('brilliant', tr('Brillante', 'Brilliant'), [figurine(san, color)], color)
         break
       }
       case 'illegal':
         this.paintMind(event.color)
         if (!hurry) {
           this.board!.showIllegal(event.color)
-          this.strip('illegal', 'Ilegal', `Intentó ${event.attempt}. Van ${event.count} de ${event.max}`, event.color)
+          this.strip('illegal', tr('Ilegal', 'Illegal'), tr(`Intentó ${event.attempt}. Van ${event.count} de ${event.max}`, `Tried ${event.attempt}. Attempt ${event.count} of ${event.max}`), event.color)
         }
         break
       case 'paused': case 'resumed':
@@ -336,8 +346,8 @@ export class MatchView {
     const side = (color: Color, player: PlayerInfo) => h('div', { class: `intro-side intro-${color}` },
       h('p', { class: 'intro-color' }, SIDE[color]),
       h('p', { class: 'intro-name' }),
-      h('p', { class: 'intro-tags' }, h('span', { class: `tag tag-${color}` }, player.company), effortIcon(player.effort), player.effort && h('span', {}, `Esfuerzo ${effortLabel(player.effort).toLowerCase()}`)))
-    const intro = h('div', { class: 'intro' }, side('w', start.white), h('p', { class: 'intro-versus', 'aria-hidden': 'true' }, 'contra'), side('b', start.black))
+      h('p', { class: 'intro-tags' }, h('span', { class: `tag tag-${color}` }, player.company), effortIcon(player.effort), player.effort && h('span', {}, tr(`Esfuerzo ${effortLabel(player.effort).toLowerCase()}`, `Effort ${effortLabel(player.effort).toLowerCase()}`))))
+    const intro = h('div', { class: 'intro' }, side('w', start.white), h('p', { class: 'intro-versus', 'aria-hidden': 'true' }, tr('contra', 'vs')), side('b', start.black))
     this.root.append(intro)
     sound.play('bell')
     intro.querySelectorAll<HTMLElement>('.intro-name').forEach((el, i) => fitName(el, posterName((i ? start.black : start.white).modelLabel), { width: el.clientWidth, height: el.clientHeight }))
@@ -363,7 +373,7 @@ export class MatchView {
     const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape' && !document.querySelector('dialog[open]')) skip() }
     const poster = h('div', { class: `victory victory-${winner}`, 'aria-hidden': 'true', onclick: () => skip() },
       h('div', { class: 'victory-rays' }), h('div', { class: 'victory-slips' }, ...slips),
-      h('p', { class: 'victory-word' }, 'Gana'), name, h('p', { class: `tag tag-${winner}` }, company, effortIcon(state.players[winner].effort)))
+      h('p', { class: 'victory-word' }, tr('Gana', 'Wins')), name, h('p', { class: `tag tag-${winner}` }, company, effortIcon(state.players[winner].effort)))
     this.root.append(poster)
     fitName(name, posterName(modelLabel), { width: name.clientWidth, height: name.clientHeight })
     addEventListener('keydown', onKey)
@@ -391,7 +401,7 @@ export class MatchView {
     const { players } = this.state!
     for (const c of COLORS) {
       const p = players[c]
-      fill(this.el.rival[c], h('p', { class: 'rival-tags' }, h('span', { class: `tag tag-${c}` }, p.company), effortIcon(p.effort), p.effort && h('span', { class: 'rival-effort' }, `Esfuerzo ${effortLabel(p.effort).toLowerCase()}`)), this.el.name[c])
+      fill(this.el.rival[c], h('p', { class: 'rival-tags' }, h('span', { class: `tag tag-${c}` }, p.company), effortIcon(p.effort), p.effort && h('span', { class: 'rival-effort' }, tr(`Esfuerzo ${effortLabel(p.effort).toLowerCase()}`, `Effort ${effortLabel(p.effort).toLowerCase()}`))), this.el.name[c])
       this.el.rival[c].setAttribute('aria-label', `${SIDE[c]}: ${p.modelLabel}`)
       this.el.rival[c].title = p.modelLabel
       this.paintMind(c)
@@ -421,10 +431,10 @@ export class MatchView {
     const white = !end || end.reason === 'stopped' ? Math.round(win) : end.winner === null ? 50 : end.winner === 'w' ? 100 : 0
     this.el.win.w.textContent = `${white}%`
     this.el.win.b.textContent = `${100 - white}%`
-    this.el.win.w.setAttribute('aria-label', `Blancas, ${white} por ciento de ganar`)
-    this.el.win.b.setAttribute('aria-label', `Negras, ${100 - white} por ciento de ganar`)
+    this.el.win.w.setAttribute('aria-label', tr(`Blancas, ${white} por ciento de ganar`, `White, ${white} percent chance of winning`))
+    this.el.win.b.setAttribute('aria-label', tr(`Negras, ${100 - white} por ciento de ganar`, `Black, ${100 - white} percent chance of winning`))
     const move = !last ? 1 : end ? Math.ceil(last.ply / 2) : Math.floor(last.ply / 2) + 1
-    fill(this.el.oddsNote, h('span', {}, end ? 'Final' : mate ? `Mate en ${Math.abs(mate)}` : 'Opciones de ganar'), h('span', {}, `Jugada ${move}${config.maxMoves ? ` de ${config.maxMoves}` : ''}`))
+    fill(this.el.oddsNote, h('span', {}, end ? 'Final' : mate ? tr(`Mate en ${Math.abs(mate)}`, `Mate in ${Math.abs(mate)}`) : tr('Opciones de ganar', 'Win probability')), h('span', {}, `${tr('Jugada ', 'Move ')}${move}${config.maxMoves ? tr(` de ${config.maxMoves}`, ` of ${config.maxMoves}`) : ''}`))
   }
 
   private paintMeters(): void {
@@ -432,7 +442,7 @@ export class MatchView {
     // El consumo de la última respuesta llega con el resultado ya en pantalla.
     const { players, tally } = this.state!
     const costs = COLORS.map((c) => tally[c].usage?.cost ?? null)
-    fill(this.el.cost, h('p', { class: 'result-total' }, h('span', {}, 'Coste de la partida'), h('strong', {}, jointCost(costs))),
+    fill(this.el.cost, h('p', { class: 'result-total' }, h('span', {}, tr('Coste de la partida', 'Game cost')), h('strong', {}, jointCost(costs))),
       ...(costs.some((c) => c !== null) ? COLORS.map((c, i) => h('p', { class: `say-${c}` }, h('span', {}, posterName(players[c].modelLabel), effortIcon(players[c].effort)), h('strong', {}, dollars(costs[i]!)))) : []))
   }
 
@@ -448,10 +458,10 @@ export class MatchView {
   private paintSeries(): void {
     const score = this.score()
     this.el.seriesNote.hidden = !score && !this.player
-    if (this.player) fill(this.el.seriesNote, 'Repetición')
+    if (this.player) fill(this.el.seriesNote, tr('Repetición', 'Replay'))
     if (!score) return
-    const draws = score.draws ? ` (${score.draws} en tablas)` : ''
-    fill(this.el.seriesNote, `Partida ${this.series!.game}/${this.series!.total}: `, h('span', { class: 'odds-w' }, score.w), ' a ', h('span', { class: 'odds-b' }, score.b), draws)
+    const draws = score.draws ? tr(` (${score.draws} en tablas)`, ` (${score.draws} drawn)`) : ''
+    fill(this.el.seriesNote, tr(`Partida ${this.series!.game}/${this.series!.total}: `, `Game ${this.series!.game}/${this.series!.total}: `), h('span', { class: 'odds-w' }, score.w), tr(' a ', ' to '), h('span', { class: 'odds-b' }, score.b), draws)
   }
 
   private paintTurn(): void {
@@ -470,8 +480,8 @@ export class MatchView {
     for (const c of COLORS) {
       const on = state.active === c
       const spent = on ? (state.paused ? state.paused.at : this.heldAt ?? Date.now() - this.origin) - state.turnAt : state.spent[c]
-      this.el.timeLabel[c].textContent = on ? (state.paused ? 'En pausa' : 'Piensa') : spent === null ? 'En espera' : 'Tardó'
-      this.el.timeLimit[c].textContent = on && limit ? `de ${clock(limit)}` : ''
+      this.el.timeLabel[c].textContent = on ? (state.paused ? tr('En pausa', 'Paused') : tr('Piensa', 'Thinking')) : spent === null ? tr('En espera', 'Waiting') : tr('Tardó', 'Took')
+      this.el.timeLimit[c].textContent = on && limit ? tr(`de ${clock(limit)}`, `of ${clock(limit)}`) : ''
       this.el.time[c].textContent = spent === null ? '0:00' : clock(spent)
       const left = on && limit ? Math.max(0, 1 - (spent ?? 0) / limit) : 0
       this.el.timeBar[c].style.transform = `scaleX(${left})`
@@ -486,7 +496,7 @@ export class MatchView {
     for (const c of COLORS) {
       const pieces = byValue(this.state!.taken[c])
       const lead = c === 'w' ? balance : -balance
-      this.el.taken[c].setAttribute('aria-label', pieces.length ? `Ha capturado ${pieces.length} piezas` : 'Sin capturas')
+      this.el.taken[c].setAttribute('aria-label', pieces.length ? tr(`Ha capturado ${pieces.length} piezas`, `Captured ${pieces.length} pieces`) : tr('Sin capturas', 'No captures'))
       fill(this.el.taken[c], h('span', { class: 'glyphs' }, pieces.map((p) => figure(p, other(c))).join('')), lead > 0 && h('span', { class: 'lead' }, `+${lead}`))
     }
   }
@@ -498,19 +508,26 @@ export class MatchView {
     const thought = think[color].trim()
     const move = plan[color]
     const parts: Node[] = []
+    if (spectator) {
+      const quote = state.chat.findLast(line => line.color === color)?.text
+      fill(this.el.mind[color],
+        h('h2', { class: 'mind-title' }, SIDE[color], move && h('span', {}, figurine(move.san, color))),
+        h('p', { class: 'plan', 'data-long': (quote?.length ?? 0) > LONG }, quote || '…'))
+      return
+    }
     if (illegal?.color === color) {
       parts.push(h('div', { class: 'foul' },
-        h('p', {}, h('strong', {}, 'Jugada ilegal: '), illegal.attempt),
-        h('p', { class: 'pips', role: 'img', 'aria-label': `${illegal.count} de ${illegal.max} intentos` }, ...Array.from({ length: illegal.max }, (_, i) => h('span', { 'data-on': i < illegal.count })))))
+        h('p', {}, h('strong', {}, tr('Jugada ilegal: ', 'Illegal move: ')), illegal.attempt),
+        h('p', { class: 'pips', role: 'img', 'aria-label': tr(`${illegal.count} de ${illegal.max} intentos`, `${illegal.count} of ${illegal.max} attempts`) }, ...Array.from({ length: illegal.max }, (_, i) => h('span', { 'data-on': i < illegal.count })))))
     }
     if (thinking) {
-      parts.push(h('h2', { class: 'mind-title' }, paused ? 'Se ha quedado a medias' : 'Está pensando'), h('div', { class: 'stream', tabindex: '0', 'aria-label': 'Pensamiento en directo' }, h('p', { class: 'think' }, thought)))
+      parts.push(h('h2', { class: 'mind-title' }, paused ? tr('Se ha quedado a medias', 'Interrupted') : tr('Está pensando', 'Thinking')), h('div', { class: 'stream', tabindex: '0', 'aria-label': tr('Pensamiento en directo', 'Live thoughts') }, h('p', { class: 'think' }, thought)))
     } else if (move) {
-      parts.push(h('h2', { class: 'mind-title' }, 'Plan secreto', h('span', {}, figurine(move.san, color))),
-        h('p', { class: 'plan', 'data-long': move.thought.length > LONG }, move.thought || 'No ha contado su plan.'))
-      if (thought) parts.push(h('div', { class: 'stream stream-old', tabindex: '0', 'aria-label': 'Lo que pensó antes de mover' }, h('p', { class: 'think' }, thought)))
+      parts.push(h('h2', { class: 'mind-title' }, tr('Plan secreto', 'Secret plan'), h('span', {}, figurine(move.san, color))),
+        h('p', { class: 'plan', 'data-long': move.thought.length > LONG }, move.thought || tr('No ha contado su plan.', 'No plan shared.')))
+      if (thought) parts.push(h('div', { class: 'stream stream-old', tabindex: '0', 'aria-label': tr('Lo que pensó antes de mover', 'Thoughts before moving') }, h('p', { class: 'think' }, thought)))
     } else {
-      parts.push(h('h2', { class: 'mind-title' }, waiting[color] ? 'Sin conectar' : 'Todavía sin plan'))
+      parts.push(h('h2', { class: 'mind-title' }, waiting[color] ? tr('Sin conectar', 'Disconnected') : tr('Todavía sin plan', 'No plan yet')))
     }
     fill(this.el.mind[color], ...parts)
     const stream = this.el.mind[color].querySelector('.stream')
@@ -532,7 +549,7 @@ export class MatchView {
     const pinned = !live || box.scrollHeight - box.scrollTop - box.clientHeight < 60
     const row = ({ color, text }: MatchState['chat'][number]) => h('li', { class: `line line-${color}`, 'data-asks': text.includes('?'), 'data-long': text.length > LONG },
       h('span', { class: 'hidden-text' }, `${posterName(players[color].modelLabel)}: `), text)
-    if (!chat.length) fill(box, h('li', { class: 'chat-empty' }, 'Aún no se han dicho nada.'))
+    if (!chat.length) fill(box, h('li', { class: 'chat-empty' }, tr('Aún no se han dicho nada.', 'No banter yet.')))
     else if (!live) fill(box, ...chat.map(row))
     else {
       box.querySelector('.chat-empty')?.remove()
@@ -547,7 +564,7 @@ export class MatchView {
     const { moves } = this.state!
     const cell = ({ move, quality, best }: MatchState['moves'][number]) => {
       const q = quality ? QUALITY[quality] : null
-      return h('span', { class: `move move-${quality ?? 'plain'}`, title: q ? `${q.label}${best && best !== move.san ? `. Mejor: ${best}` : ''}` : null },
+      return h('span', { class: `move move-${quality ?? 'plain'}`, title: q ? `${q.label}${best && best !== move.san ? tr(`. Mejor: ${best}`, `. Best: ${best}`) : ''}` : null },
         h('span', { 'aria-hidden': 'true' }, figurine(move.san, move.color)), h('span', { class: 'hidden-text' }, spoken(move.san)),
         q?.mark && h('span', { class: 'mark', 'aria-label': q.label }, q.mark))
     }
@@ -557,7 +574,7 @@ export class MatchView {
     }
     const { scrollWidth, scrollLeft, clientWidth } = this.el.moves
     const pinned = scrollWidth - scrollLeft - clientWidth < 30
-    fill(this.el.moves, ...(rows.length ? rows : [h('li', { class: 'moves-empty' }, 'Sin jugadas todavía')]))
+    fill(this.el.moves, ...(rows.length ? rows : [h('li', { class: 'moves-empty' }, tr('Sin jugadas todavía', 'No moves yet'))]))
     if (follow || pinned) this.el.moves.scrollLeft = this.el.moves.scrollWidth
   }
 
@@ -576,10 +593,10 @@ export class MatchView {
     if (kind === 'result') this.result(state)
     else if (kind === 'paused') {
       const { color, message } = state.paused!
-      const retry = h('button', { type: 'button', class: 'go', onclick: () => { retry.disabled = true; void this.send('/api/resume', () => { retry.disabled = false }) } }, 'Reintentar')
+      const retry = h('button', { type: 'button', class: 'go', onclick: () => { retry.disabled = true; void this.send('/api/resume', () => { retry.disabled = false }) } }, tr('Reintentar', 'Retry'))
       fill(sheet, h('div', { class: 'sheet-text', role: 'alert' },
-        h('h2', { class: 'sheet-title' }, 'Partida en pausa'),
-        h('p', {}, `${state.players[color].modelLabel} (${state.players[color].company}) ha fallado. El reloj está parado.`),
+        h('h2', { class: 'sheet-title' }, tr('Partida en pausa', 'Game paused')),
+        h('p', {}, tr(`${state.players[color].modelLabel} (${state.players[color].company}) ha fallado. El reloj está parado.`, `${state.players[color].modelLabel} (${state.players[color].company}) failed. Clock paused.`)),
         h('p', { class: 'sheet-detail', tabindex: '0' }, message)),
       h('div', { class: 'sheet-actions' }, retry))
       retry.focus()
@@ -590,48 +607,49 @@ export class MatchView {
 
   private invitation(color: Color): HTMLElement {
     const url = this.invites.find((i) => i.color === color)?.url
-    const text = `Conéctate al servidor MCP «chess_table» en ${url} (HTTP, sin contraseña). Vas a jugar una partida de ajedrez con ${SIDE[color].toLowerCase()}. Llama a wait_for_turn, piensa tu jugada, envíala con make_move y repite hasta que termine la partida.`
+    const text = tr(`Conéctate al servidor MCP «chess_table» en ${url} (HTTP, sin contraseña). Vas a jugar una partida de ajedrez con ${SIDE[color].toLowerCase()}. Llama a wait_for_turn, piensa tu jugada, envíala con make_move y repite hasta que termine la partida.`, `Connect to MCP server “chess_table” at ${url} (HTTP, no password). Play chess as ${SIDE[color].toLowerCase()}. Call wait_for_turn, choose a move, send it with make_move and repeat until the game ends.`)
     const copy = (label: string, value: string) => {
       const button = h('button', { type: 'button', class: 'go go-small', onclick: async () => {
-        try { await navigator.clipboard.writeText(value); button.textContent = 'Copiado' } catch { button.textContent = 'Cópialo a mano' }
+        try { await navigator.clipboard.writeText(value); button.textContent = tr('Copiado', 'Copied') } catch { button.textContent = tr('Cópialo a mano', 'Copy manually') }
         void sleep(1600).then(() => { button.textContent = label })
       } }, label)
       return button
     }
     return h('div', { class: 'invite' },
-      h('h2', { class: 'sheet-title' }, `Esperando a ${this.state!.players[color].modelLabel}`),
+      h('h2', { class: 'sheet-title' }, tr(`Esperando a ${this.state!.players[color].modelLabel}`, `Waiting for ${this.state!.players[color].modelLabel}`)),
       ...(url
-        ? [h('p', { class: 'invite-url', tabindex: '0' }, url), h('p', { class: 'invite-text' }, text), h('div', { class: 'sheet-actions' }, copy('Copiar instrucciones', text), copy('Copiar dirección', url))]
-        : [h('p', {}, 'Preparando la dirección de conexión.')]))
+        ? [h('p', { class: 'invite-url', tabindex: '0' }, url), h('p', { class: 'invite-text' }, text), h('div', { class: 'sheet-actions' }, copy(tr('Copiar instrucciones', 'Copy instructions'), text), copy(tr('Copiar dirección', 'Copy address'), url))]
+        : [h('p', {}, tr('Preparando la dirección de conexión.', 'Preparing the connection address.'))]))
   }
 
   private result(state: MatchState): void {
     const { winner, reason, lastWords } = state.end!
     const loser = winner && other(winner)
     const farewell = lastWords ?? (loser ? state.chat.findLast((line) => line.color === loser)?.text : undefined)
-    const title = winner ? posterName(state.players[winner].modelLabel) : reason === 'stopped' ? 'Sin ganador' : 'Tablas'
+    const title = winner ? posterName(state.players[winner].modelLabel) : reason === 'stopped' ? tr('Sin ganador', 'No winner') : tr('Tablas', 'Draw')
     const name = h('h2', { class: 'result-name' })
     const full = Math.ceil(state.moves.length / 2)
     const score = this.score()
     const going = Boolean(score && this.series!.next)
     const [first, second] = COLORS.map((c) => posterName(state.players[c].modelLabel))
-    const standing = score && `${going ? `Serie, partida ${this.series!.game} de ${this.series!.total}` : 'Serie terminada'}: ${first} gana ${score.w}, ${second} gana ${score.b}${score.draws ? `, ${score.draws} en tablas` : ''}.${going ? ' La siguiente empieza sola en unos segundos.' : ''}`
+    const standing = score && `${going ? tr(`Serie, partida ${this.series!.game} de ${this.series!.total}`, `Series, game ${this.series!.game} of ${this.series!.total}`) : tr('Serie terminada', 'Series over')}: ${first}${tr(' gana ', ' wins ')}${score.w}, ${second}${tr(' gana ', ' wins ')}${score.b}${score.draws ? tr(`, ${score.draws} en tablas`, `, ${score.draws} drawn`) : ''}.${going ? tr(' La siguiente empieza sola en unos segundos.', ' The next game starts automatically in a few seconds.') : ''}`
     fill(this.el.sheet,
-      h('div', { class: 'result-main', role: 'status' }, winner && h('p', { class: `tag tag-${winner}` }, 'Gana', effortIcon(state.players[winner].effort)), name),
+      h('div', { class: 'result-main', role: 'status' }, winner && h('p', { class: `tag tag-${winner}` }, tr('Gana', 'Wins'), effortIcon(state.players[winner].effort)), name),
       h('div', { class: 'result-side' },
-        h('p', { class: 'result-reason' }, `${endReason(reason, winner, state.players)} ${full === 1 ? 'Una jugada.' : `${full} jugadas.`}`),
-        this.el.cost,
+        h('p', { class: 'result-reason' }, `${endReason(reason, winner, state.players)} ${full === 1 ? tr('Una jugada.', 'One move.') : tr(`${full} jugadas.`, `${full} moves.`)}`),
+        !spectator && this.el.cost,
         standing && h('p', { class: 'result-series' }, standing),
-        farewell && loser && h('p', { class: `result-words say-${loser}`, 'data-long': farewell.length > LONG }, h('span', {}, `${lastWords ? 'Últimas palabras' : 'Lo último que dijo'} ${lastWords ? 'de ' : ''}${posterName(state.players[loser].modelLabel)}`), `«${farewell}»`),
+        farewell && loser && h('p', { class: `result-words say-${loser}`, 'data-long': farewell.length > LONG }, h('span', {}, `${lastWords ? tr('Últimas palabras', 'Last words') : tr('Lo último que dijo', 'Last line from')} ${lastWords ? tr('de ', 'from ') : ''}${posterName(state.players[loser].modelLabel)}`), `«${farewell}»`),
         h('div', { class: 'sheet-actions' },
           ...(this.player ? [] : [going
-            ? h('button', { type: 'button', class: 'go', onclick: () => void this.send('/api/stop') }, 'Parar la serie')
-            : h('button', { type: 'button', class: 'go', onclick: () => void this.rematch() }, score ? 'Repetir la serie' : 'Revancha')]),
-          h('button', { type: 'button', class: this.player ? 'go' : 'go go-ghost', onclick: () => { if (this.player) this.player.start(); else watch(this.log) } }, this.player ? 'Ver otra vez' : 'Ver repetición'),
-          h('button', { type: 'button', class: 'plain', onclick: () => this.openData() }, 'Datos'),
-          h('button', { type: 'button', class: 'plain plain-history', onclick: openHistory }, 'Historial'),
-          h('button', { type: 'button', class: 'plain', onclick: () => { if (this.player) return this.exitReplay(); if (this.series?.next) void this.send('/api/stop'); this.onNew() } }, this.player ? 'Salir' : 'Nuevo duelo'),
-          h('button', { type: 'button', class: 'plain', onclick: () => { this.readingChat = true; this.paintSheet(); this.paintControls() } }, 'Pique'))))
+            ? h('button', { type: 'button', class: 'go', onclick: () => void this.send('/api/stop') }, tr('Parar la serie', 'Stop series'))
+            : h('button', { type: 'button', class: 'go', onclick: () => void this.rematch() }, score ? tr('Repetir la serie', 'Repeat series') : tr('Revancha', 'Rematch'))]),
+          h('button', { type: 'button', class: this.player ? 'go' : 'go go-ghost', onclick: () => { if (this.player) this.player.start(); else watch(this.log) } }, this.player ? tr('Ver otra vez', 'Watch again') : tr('Ver repetición', 'Watch replay')),
+          h('button', { type: 'button', class: 'plain', onclick: () => this.openData() }, tr('Datos', 'Stats')),
+          !spectator && h('button', { type: 'button', class: 'plain', onclick: () => void share(this.log) }, tr('Compartir', 'Share')),
+          !spectator && h('button', { type: 'button', class: 'plain plain-history', onclick: openHistory }, tr('Historial', 'History')),
+          !spectator && h('button', { type: 'button', class: 'plain', onclick: () => { if (this.player) return this.exitReplay(); if (this.series?.next) void this.send('/api/stop'); this.onNew() } }, this.player ? tr('Salir', 'Exit') : tr('Nuevo duelo', 'New duel')),
+          h('button', { type: 'button', class: 'plain', onclick: () => { this.readingChat = true; this.paintSheet(); this.paintControls() } }, tr('Pique', 'Banter')))))
     fitName(name, title, { width: name.clientWidth, height: name.clientHeight })
     new ResizeObserver(() => { if (name.isConnected) fitName(name, title, { width: name.clientWidth, height: name.clientHeight }) }).observe(name)
   }
@@ -639,8 +657,8 @@ export class MatchView {
   // --------------------------------------------------------------- controles
 
   private paintControls(): void {
-    this.el.viewButton.textContent = this.view === 'cinema' ? 'Ver desde arriba' : 'Ver en perspectiva'
-    this.el.stopButton.textContent = this.state?.end ? 'Ver resultado' : this.stopArmed ? (this.series?.next ? '¿Seguro? Corta la serie' : '¿Seguro? Terminar') : 'Terminar'
+    this.el.viewButton.textContent = this.view === 'cinema' ? tr('Ver desde arriba', 'Top view') : tr('Ver en perspectiva', 'Perspective')
+    this.el.stopButton.textContent = this.state?.end ? tr('Ver resultado', 'Show result') : this.stopArmed ? (this.series?.next ? tr('¿Seguro? Corta la serie', 'Stop series?') : tr('¿Seguro? Terminar', 'End game?')) : tr('Terminar', 'End game')
     this.el.stopButton.hidden = Boolean(this.state?.end) && !this.readingChat
   }
 
@@ -672,7 +690,7 @@ export class MatchView {
     } catch (error) {
       onError?.()
       this.el.news.textContent = ''
-      const text = h('p', { class: 'send-error', role: 'alert' }, `No se ha podido: ${error instanceof Error ? error.message : 'el árbitro no responde'}`)
+      const text = h('p', { class: 'send-error', role: 'alert' }, `${tr('No se ha podido: ', 'Failed: ')}${error instanceof Error ? error.message : tr('el árbitro no responde', 'referee unavailable')}`)
       this.root.append(text)
       void sleep(4000).then(() => text.remove())
     }

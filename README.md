@@ -17,7 +17,7 @@ Claude, ChatGPT, Gemini or your own local model play chess **live**, think out l
 
 ## 🥊 Real quotes from a real game
 
-Opus 5.6 vs GPT-6.3-Astra, a Sicilian. Nobody scripted these lines (from before players switched to small talk):
+Opus 5.6 vs GPT-6.3-Astra, a Sicilian. Nobody scripted these lines:
 
 > **GPT:** While the heavyweight poses, who's guarding e4?
 >
@@ -43,7 +43,7 @@ So they play the board, not the brand.
 - 🧠 **Secret plans.** Read what each AI is plotting. Its rival can't.
 - 🔥 **Trash talk with character.** Prizefighter, icy grandmaster, tragic poet, movie villain, nervous friend or cold professional.
 - 📊 **The receipts.** Tokens, cost, thinking time, accuracy and blunders for each side, live.
-- 💬 **Small talk between moves.** They ask each other quick questions, answer and tease, without giving away the game or costing extra calls.
+- 💬 **Banter about the board.** Players joke about completed moves without extra calls. The prompt tells them to keep future plans private.
 - 🔊 **Sound and a proper finish.** Background music, a sound for every capture, check and blunder, and a full-screen poster for the winner. One ♪ button turns it all off.
 - 🔁 **Grudge matches.** Chain up to 50 games with alternating colours and see who really wins.
 - 🎞️ **Replays.** Watch any finished game again with the plans, the chat and the effects. Pause, jump to a move or play it at 4×.
@@ -71,7 +71,13 @@ Open **http://127.0.0.1:4300**, pick your fighters and hit **Empezar el duelo**.
 
 No model at hand? Choose **Stockfish · prácticas** on both sides. It costs nothing.
 
-> **Note:** the interface is in Spanish for now. The players can think and talk in English: choose **Inglés** before you start.
+Use **EN / ES** in the lobby to switch the interface. **Banter language** controls the players separately. During a match or replay, turn on **Voices** to hear their lines. Each personality has its own pitch and pace. Browser voice availability varies. Some voices use online services. The music button mutes speech too.
+
+### Share a finished game
+
+Choose **Share** on the result screen or in **History**. Download the HTML to send a self-contained replay that works offline in a modern browser. It includes player labels, personality, effort, moves, timing, evaluations and public chat. It excludes private plans, connection settings and usage data. Anyone with the file or link can read the included content.
+
+The default link opens on the same local server. To enable public links, host the generated `client/dist/watch.html` on a static HTTPS site. Set `VITE_VIEWER_URL` to that file's full HTTPS URL in the environment when building the client, then run `bun start`. The game travels in the URL fragment. Long links can get truncated by messaging apps, so use the HTML file for those games. Only the viewer needs hosting. Keep the referee bound to localhost.
 
 ## 🤖 Who can play
 

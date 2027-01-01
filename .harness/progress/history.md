@@ -134,3 +134,9 @@ Entry format:
 **Why:** la tercera revisión confirma que una trampa cierra la sesión y mata el proceso, antes o después de mover.
 **Evidence:** `progress/reviews/F-028-3.md`; puerta abierta.
 **Next:** el consumo de un turno cortado no se cuenta. Sin comprobar: cuota agotada real, macOS, Linux y modelos de pago.
+
+## 2027-01-01 · F-029 · Pique, voces, idiomas y visor
+**Decision:** el usuario amplió el alcance a voces y bromas sobre jugadas ya públicas. ES/EN de la interfaz es independiente de los jugadores. El visor comparte partidas terminadas por fragmento o HTML autocontenido.
+**Why:** el árbitro local puede arrancar procesos y debe seguir aislado. Solo el visor se aloja en un servidor estático, sin planes ni consumo.
+**Evidence:** progress/results/F-029-1.md y progress/reviews/F-029-1.md. 57 pruebas y comprobación con Chrome.
+**Next:** escuchar voces en los equipos destino y configurar VITE_VIEWER_URL si se decide alojar el visor.

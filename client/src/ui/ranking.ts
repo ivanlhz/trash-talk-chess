@@ -1,3 +1,4 @@
+import { tr } from './locale.ts'
 import { ELO_MIN_GAMES, type Elo } from '../../../shared/elo.ts'
 import type { History, Totals } from '../../../shared/history.ts'
 import { sound } from './audio.ts'
@@ -17,7 +18,7 @@ const rated = (elo: Elo | null): elo is Elo => elo !== null && elo.games >= ELO_
 
 /** Con menos partidas el puesto puede cambiar en cualquier momento. */
 const SETTLED = 10
-const record = (r: Ranked) => h('span', { class: 'record' }, h('b', {}, r.wins), r.wins === 1 ? ' victoria, ' : ' victorias, ', h('b', {}, r.draws), r.draws === 1 ? ' tabla, ' : ' tablas, ', h('b', {}, r.losses), r.losses === 1 ? ' derrota' : ' derrotas')
+const record = (r: Ranked) => h('span', { class: 'record' }, h('b', {}, r.wins), r.wins === 1 ? tr(' victoria, ', ' win, ') : tr(' victorias, ', ' wins, '), h('b', {}, r.draws), r.draws === 1 ? tr(' tabla, ', ' draw, ') : tr(' tablas, ', ' draws, '), h('b', {}, r.losses), r.losses === 1 ? tr(' derrota', ' loss') : tr(' derrotas', ' losses'))
 const provisional = (r: Ranked) => (r.elo!.games < SETTLED ? h('span', { class: 'provisional' }, 'Provisional') : null)
 
 function podium(top: Ranked[]): HTMLElement {
@@ -42,28 +43,28 @@ const shownGroups = (rivals: History['rivals']) => [...new Set(shownElos(rivals)
 function eloCell(elo: Elo | null, groups: number[]): HTMLElement {
   if (!elo || elo.games < ELO_MIN_GAMES) {
     const missing = ELO_MIN_GAMES - (elo?.games ?? 0)
-    return h('td', { class: 'elo-missing' }, missing === 1 ? 'Falta 1 partida' : `Faltan ${missing} partidas`)
+    return h('td', { class: 'elo-missing' }, missing === 1 ? tr('Falta 1 partida', '1 more game needed') : tr(`Faltan ${missing} partidas`, `${missing} more games needed`))
   }
-  return h('td', { class: 'elo' }, tens(elo.rating), h('small', {}, `± ${tens(elo.margin)}${groups.length > 1 ? `, grupo ${groups.indexOf(elo.group) + 1}` : ''}`))
+  return h('td', { class: 'elo' }, tens(elo.rating), h('small', {}, `± ${tens(elo.margin)}${groups.length > 1 ? tr(`, grupo ${groups.indexOf(elo.group) + 1}`, `, group ${groups.indexOf(elo.group) + 1}`) : ''}`))
 }
 
 function eloNotes(rivals: History['rivals']): HTMLElement[] {
   return [
-    h('p', {}, `El ELO relativo compara solo a los modelos que han jugado aquí: 1500 es la media y no equivale al de Lichess o chess.com. El valor real estará casi siempre dentro del margen (±). Hacen falta ${ELO_MIN_GAMES} partidas contra otros modelos.`),
-    ...(shownElos(rivals).some((e) => e.sweep) ? [h('p', {}, 'Si un modelo lo gana o lo pierde todo, su ELO es una estimación prudente: la distancia real puede ser mayor.')] : []),
-    ...(shownGroups(rivals).length > 1 ? [h('p', {}, 'Los ELO de grupos distintos no se pueden comparar: esos modelos aún no tienen rivales en común.')] : []),
+    h('p', {}, tr(`El ELO relativo compara solo a los modelos que han jugado aquí: 1500 es la media y no equivale al de Lichess o chess.com. El valor real estará casi siempre dentro del margen (±). Hacen falta ${ELO_MIN_GAMES} partidas contra otros modelos.`, `Relative Elo compares local players only. The average is 1500, unrelated to Lichess or chess.com ratings. The margin (±) shows uncertainty. At least ${ELO_MIN_GAMES} games against other models are required.`)),
+    ...(shownElos(rivals).some((e) => e.sweep) ? [h('p', {}, tr('Si un modelo lo gana o lo pierde todo, su ELO es una estimación prudente: la distancia real puede ser mayor.', 'If a model wins or loses every game, its Elo is conservative. The actual gap may be larger.'))] : []),
+    ...(shownGroups(rivals).length > 1 ? [h('p', {}, tr('Los ELO de grupos distintos no se pueden comparar: esos modelos aún no tienen rivales en común.', 'Ratings from different groups cannot be compared until the models share opponents.'))] : []),
   ]
 }
 
 
 interface Column { label: string; value(r: Ranked): number | string | null; show?(r: Ranked): string }
 const total = (key: keyof Totals, label: string, format: (n: number | null) => string = String): Column => ({ label, value: (r) => r[key], show: (r) => format(r[key]) })
-const ELO: Column = { label: 'ELO relativo', value: (r) => (rated(r.elo) ? r.elo.rating : null) }
+const ELO: Column = { label: tr('ELO relativo', 'Relative Elo'), value: (r) => (rated(r.elo) ? r.elo.rating : null) }
 const COLUMNS: Column[] = [
-  { label: 'Modelo', value: (r) => `${posterName(r.label)} ${LEVELS.indexOf(r.effort)}` }, ELO,
-  total('games', 'Partidas'), total('wins', 'Gana'), total('draws', 'Tablas'), total('losses', 'Pierde'),
-  total('accuracy', 'Precisión', percent), total('msPerMove', 'Por jugada', duration), total('tokensPerGame', 'Tokens por partida', amount),
-  total('illegal', 'Ilegales'), total('costPerGame', 'Coste por partida', dollars), { label: 'Coste total', value: (r) => r.cost, show: (r) => atLeast(r.cost, r.unpriced, dollars) },
+  { label: tr('Modelo', 'Model'), value: (r) => `${posterName(r.label)} ${LEVELS.indexOf(r.effort)}` }, ELO,
+  total('games', tr('Partidas', 'Games')), total('wins', tr('Gana', 'Wins')), total('draws', tr('Tablas', 'Draws')), total('losses', tr('Pierde', 'Losses')),
+  total('accuracy', tr('Precisión', 'Accuracy'), percent), total('msPerMove', tr('Por jugada', 'Per move'), duration), total('tokensPerGame', tr('Tokens por partida', 'Tokens per game'), amount),
+  total('illegal', tr('Ilegales', 'Illegal moves')), total('costPerGame', tr('Coste por partida', 'Cost per game'), dollars), { label: tr('Coste total', 'Total cost'), value: (r) => r.cost, show: (r) => atLeast(r.cost, r.unpriced, dollars) },
 ]
 
 /** Tabla de todos los modelos; se ordena pulsando cualquier cabecera. */
@@ -96,12 +97,12 @@ function table(rivals: Ranked[], places: Map<Ranked, number>, groups: number[]):
     }
   }
   arrange()
-  return h('div', { class: 'figures-scroll', tabindex: '0', role: 'group', 'aria-label': 'Todos los modelos' },
+  return h('div', { class: 'figures-scroll', tabindex: '0', role: 'group', 'aria-label': tr('Todos los modelos', 'All models') },
     h('table', { class: 'figures standings' }, h('thead', {}, h('tr', {}, ...heads)), body))
 }
 
 export function openRanking(): void {
-  openHall('Clasificación', ['Historial', openHistory], ({ rivals }) => {
+  openHall(tr('Clasificación', 'Rankings'), [tr('Historial', 'History'), openHistory], ({ rivals }) => {
     const ranked = sorted(rivals.filter((r) => rated(r.elo)), (r) => r.elo!.rating, 'descending')
     // Primero el grupo con más modelos: el podio es suyo.
     const boards = shownGroups(rivals).map((group) => ranked.filter((r) => r.elo!.group === group)).sort((a, b) => b.length - a.length)
@@ -109,13 +110,13 @@ export function openRanking(): void {
     const top = boards[0]?.slice(0, 3) ?? []
     if (top.length === 3) sound.play('podium')
     return [
-      top.length === 3 ? podium(top) : h('p', { class: 'data-empty' }, `El podio aún está vacío: hacen falta tres modelos con ${ELO_MIN_GAMES} partidas contra otros.`),
-      h('p', { class: 'standings-hint' }, 'Pulsa una columna para ordenar. El número de color es el puesto por ELO.'),
+      top.length === 3 ? podium(top) : h('p', { class: 'data-empty' }, tr(`El podio aún está vacío: hacen falta tres modelos con ${ELO_MIN_GAMES} partidas contra otros.`, `The podium needs three models with ${ELO_MIN_GAMES} games against others.`)),
+      h('p', { class: 'standings-hint' }, tr('Pulsa una columna para ordenar. El número de color es el puesto por ELO.', 'Click a column to sort. The colored number is the Elo rank.')),
       table(rivals, places, boards.map((board) => board[0]!.elo!.group)),
-      h('ul', { class: 'levels', 'aria-label': 'Niveles de esfuerzo' }, ...LEVELS.map((level) => h('li', {}, effortIcon(level), `Esfuerzo ${effortLabel(level).toLowerCase()}`))),
+      h('ul', { class: 'levels', 'aria-label': tr('Niveles de esfuerzo', 'Effort levels') }, ...LEVELS.map((level) => h('li', {}, effortIcon(level), tr(`Esfuerzo ${effortLabel(level).toLowerCase()}`, `Effort ${effortLabel(level).toLowerCase()}`)))),
       h('div', { class: 'data-notes' }, ...eloNotes(rivals),
-        h('p', {}, `Si los márgenes de dos modelos se pisan, todavía no se sabe cuál es mejor. «Provisional» es con menos de ${SETTLED} partidas.`),
-        h('p', {}, 'El mismo modelo con otro esfuerzo cuenta como otro rival. Las partidas que paras tú no cuentan. Los costes son a precio de API: con una suscripción son orientativos, no un cargo.')),
+        h('p', {}, tr(`Si los márgenes de dos modelos se pisan, todavía no se sabe cuál es mejor. «Provisional» es con menos de ${SETTLED} partidas.`, `Overlapping margins leave the ranking uncertain. Provisional means fewer than ${SETTLED} games.`)),
+        h('p', {}, tr('El mismo modelo con otro esfuerzo cuenta como otro rival. Las partidas que paras tú no cuentan. Los costes son a precio de API: con una suscripción son orientativos, no un cargo.', 'Each effort level counts as a separate player. Manually stopped games are excluded. API prices are estimates for subscriptions.'))),
     ]
   })
 }
