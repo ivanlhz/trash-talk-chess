@@ -155,3 +155,6 @@ Entry format:
 **Decision:** separar la exportación de estadísticas, jugadas y chat. La versión local puede incluir todas las partidas sin publicar el historial.
 **Why:** el índice de marcadores por sí solo no permite reproducir las partidas ni comparar los costes.
 **Evidence:** progress/results/F-032-1.md y progress/reviews/F-032-1.md. Pendiente autorización para publicar los datos locales.
+
+## 2027-01-01 · F-032 · Publicación autorizada
+El usuario autorizó publicar las 124 partidas con jugadas, costes y estadísticas. Se excluyeron los chats, los planes y las credenciales. Se verificaron las 124 exportaciones contra el historial original. 61 pruebas superadas.
