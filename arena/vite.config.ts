@@ -1,23 +1,49 @@
 import { defineConfig } from 'vite'
-import { copyFileSync, readdirSync, readFileSync } from 'node:fs'
+import { copyFileSync, mkdirSync, writeFileSync, existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { unpack } from '../shared/spectator.ts'
-import { summarize } from './results.ts'
+import { pack, unpack } from '../shared/spectator.ts'
+import { summarize, type Result } from './results.ts'
 
 export default defineConfig(async () => {
   const root = import.meta.dirname
-  const files = readdirSync(join(root, 'games')).filter(f => f.endsWith('.txt')).sort((a, b) => Number(a.startsWith('practice-')) - Number(b.startsWith('practice-')) || b.localeCompare(a))
-  const games = await Promise.all(files.map(async file => {
-    const data = readFileSync(join(root, 'games', file), 'utf8').trim()
-    return { id: file.slice(0, -4), data, ...summarize(await unpack(data)) }
-  }))
+  const source = join(root, '../resultados')
+  const records: Result[] = JSON.parse(readFileSync(join(source, 'index.json'), 'utf8'))
+  // Duelo de ejemplo ya publicado en Git, independiente de la clasificación.
+  const example = await pack(JSON.parse(readFileSync(join(root, '../.harness/progress/results/F-028/partida-real.json'), 'utf8')))
+  const demo = { ...summarize(await unpack(example)), id: 'gemini', replay: true }
+  const files: string[] = []
+  const games = []
+  const seen = new Set<string>()
+  for (const record of records.sort((a,b) => b.id.localeCompare(a.id))) {
+    const { id, w, b, moves, winner, reason } = record
+    if (!/^\d{14}-[a-f0-9]{4}$/.test(id) || seen.has(id)) throw Error('Id no válido ' + id)
+    seen.add(id)
+    const file = id + '.txt'
+    const replay = existsSync(join(source, file))
+    let movesOnly = false
+    if (replay) {
+      const data = readFileSync(join(source, file), 'utf8').trim()
+      const game = summarize(await unpack(data))
+      if (game.practice || game.w !== w || game.b !== b || game.moves !== moves ||
+          game.winner !== winner || game.reason !== reason) throw Error('Repetición incoherente ' + id)
+      movesOnly = game.movesOnly
+      files.push(file)
+    }
+    games.push({ id, w, b, moves, winner, reason, replay, movesOnly })
+  }
   if (!games.length) throw Error('No hay partidas públicas')
   return {
     base: './',
-    define: { PUBLIC_GAMES: JSON.stringify(games) },
+    define: { PUBLIC_GAMES: JSON.stringify(games), PUBLIC_DEMO: JSON.stringify(demo) },
     plugins: [{
       name: 'copy-spectator',
-      writeBundle() { copyFileSync(join(root, '../client/dist/watch.html'), join(root, 'dist/watch.html')) },
+      writeBundle() {
+        copyFileSync(join(root, '../client/dist/watch.html'), join(root, 'dist/watch.html'))
+        const output = join(root, 'dist/resultados')
+        mkdirSync(output, { recursive: true })
+        writeFileSync(join(output, 'gemini.txt'), example)
+        for (const file of files) copyFileSync(join(source, file), join(output, file))
+      },
     }],
   }
 })

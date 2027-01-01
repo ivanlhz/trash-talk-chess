@@ -145,3 +145,8 @@ Entry format:
 **Decision:** GitHub Pages sirve arena/dist desde gh-pages. Tres duelos de práctica con Stockfish, frases predefinidas y límite de veinte jugadas. La selección de nuevas partidas es explícita.
 **Why:** el historial del usuario queda en local. Cada resultado se calcula a partir de la repetición que abre.
 **Evidence:** progress/results/F-030-1.md y progress/reviews/F-030-1.md. Chrome comprobó la URL pública.
+
+## 2027-01-01 · F-031 · Historial real
+**Decision:** resultados/index.json alimenta el catálogo. Las repeticiones son opcionales y se validan por separado. Sin ellas se ofrece la partida de Gemini que ya estaba en el repositorio.
+**Why:** sustituir los ejemplos de Stockfish por los resultados reales sin exponer los chats locales.
+**Evidence:** progress/results/F-031-1.md y progress/reviews/F-031-1.md.

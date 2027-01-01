@@ -1,3 +1,4 @@
+import type { GameRecord } from './history.ts'
 import { Chess } from 'chess.js'
 import type { Color, EndReason, LoggedEvent, PlayerInfo, Quality } from './types.ts'
 
@@ -9,14 +10,24 @@ const limit = 512 * 1024
 export async function pack(events: LoggedEvent[]): Promise<string> {
   const start = events[0], end = events.find(e => e.type === 'end')
   if (start?.type !== 'start' || !end) throw Error('Incomplete game')
-  const fighter = (p: PlayerInfo) => [p.modelLabel, p.company, p.accent, p.persona, p.effort]
   const rows: unknown[][] = []
   for (const e of events) {
     if (e.type === 'move') rows.push(['m', e.san, e.say, e.ms])
     if (e.type === 'chat') rows.push(['c', e.color, e.text])
     if (e.type === 'eval') rows.push(['e', e.ply, e.cp, e.mate, e.win, e.quality, e.best, e.accuracy])
   }
-  const bytes = new TextEncoder().encode(JSON.stringify([1, fighter(start.white), fighter(start.black), start.config.language, rows, end.winner, end.reason, end.lastWords]))
+  return encode(start.white, start.black, start.config.language, rows, end)
+}
+
+// Los historiales antiguos solo conservan la notación. No inventamos chat ni evaluaciones.
+export function packMoves(game: GameRecord): Promise<string> {
+  return encode(game.white, game.black, 'es', game.san.map(san => ['m', san, '', 0]), game)
+}
+
+async function encode(white: PlayerInfo, black: PlayerInfo, language: string, rows: unknown[][],
+  end: { winner: Color | null; reason: EndReason; lastWords?: string }): Promise<string> {
+  const fighter = (p: PlayerInfo) => [p.modelLabel, p.company, p.accent, p.persona ?? '', p.effort ?? '']
+  const bytes = new TextEncoder().encode(JSON.stringify([1, fighter(white), fighter(black), language, rows, end.winner, end.reason, end.lastWords]))
   if (bytes.length > limit) throw Error('Game too large')
   const compressed = new Blob([bytes]).stream().pipeThrough(new CompressionStream('gzip'))
   const data = new Uint8Array(await new Response(compressed).arrayBuffer())

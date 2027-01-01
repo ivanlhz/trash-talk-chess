@@ -1,17 +1,25 @@
-import type { LoggedEvent, PlayerInfo } from '../shared/types.ts'
+import type { GameRecord } from '../shared/history.ts'
+import type { Color, EndReason, LoggedEvent, PlayerInfo } from '../shared/types.ts'
+
+export type Result = { id: string; w: string; b: string; moves: number; winner: Color | null; reason: EndReason }
+const name = (player: PlayerInfo) => [player.modelLabel, player.effort].filter(Boolean).join(' · ')
+export function resultOf(record: GameRecord): Result {
+  return { id: record.id, w: name(record.white), b: name(record.black), winner: record.winner,
+    reason: record.reason, moves: Math.ceil(record.san.length / 2) }
+}
 
 export function summarize(events: LoggedEvent[]) {
   const first = events[0], end = events.at(-1)
   if (first?.type !== 'start' || end?.type !== 'end' || end.reason === 'stopped') throw Error('Partida sin resultado')
-  const name = (player: PlayerInfo) => [player.modelLabel, player.effort].filter(Boolean).join(' · ')
   const moves = events.filter(e => e.type === 'move')
   return {
     w: name(first.white), b: name(first.black), winner: end.winner, reason: end.reason,
-    moves: Math.ceil(moves.length / 2), practice: first.white.company === 'Stockfish' && first.black.company === 'Stockfish',
+    moves: Math.ceil(moves.length / 2), practice: [first.white, first.black].some(p => p.company === 'Stockfish' || p.provider === 'sparring'),
+    movesOnly: !events.some(e => e.type === 'eval' || e.type === 'chat' || (e.type === 'move' && (e.ms || e.say))),
   }
 }
 
-export function standings(games: ReturnType<typeof summarize>[]) {
+export function standings(games: Pick<Result, 'w' | 'b' | 'winner'>[]) {
   const scores = new Map<string, { name: string; played: number; wins: number; draws: number; points: number }>()
   for (const game of games) {
     for (const color of ['w', 'b'] as const) {

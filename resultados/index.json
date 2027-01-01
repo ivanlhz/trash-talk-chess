@@ -1,0 +1,994 @@
+[
+  {
+    "id": "20261228145339-f95e",
+    "w": "Opus 5.6 · medium",
+    "b": "qwen4-35b-a3b-ud-iq4_xs · medium",
+    "winner": "w",
+    "reason": "resign",
+    "moves": 13
+  },
+  {
+    "id": "20261228150255-c506",
+    "w": "qwen4-35b-a3b-ud-iq4_xs · medium",
+    "b": "Opus 5.6 · medium",
+    "winner": "b",
+    "reason": "time",
+    "moves": 12
+  },
+  {
+    "id": "20261228151722-3634",
+    "w": "Opus 5.6 · medium",
+    "b": "qwen4-35b-a3b-ud-iq4_xs · medium",
+    "winner": "w",
+    "reason": "resign",
+    "moves": 16
+  },
+  {
+    "id": "20261228153517-f7ef",
+    "w": "qwen4-35b-a3b-ud-iq4_xs · medium",
+    "b": "Opus 5.6 · medium",
+    "winner": "b",
+    "reason": "checkmate",
+    "moves": 28
+  },
+  {
+    "id": "20261228155943-15fa",
+    "w": "Opus 5.6 · medium",
+    "b": "qwen4-35b-a3b-ud-iq4_xs · medium",
+    "winner": "w",
+    "reason": "checkmate",
+    "moves": 11
+  },
+  {
+    "id": "20261228160547-693b",
+    "w": "qwen4-35b-a3b-ud-iq4_xs · medium",
+    "b": "Opus 5.6 · medium",
+    "winner": "b",
+    "reason": "checkmate",
+    "moves": 20
+  },
+  {
+    "id": "20261228162213-ebdf",
+    "w": "Opus 5.6 · medium",
+    "b": "qwen4-35b-a3b-ud-iq4_xs · medium",
+    "winner": "w",
+    "reason": "time",
+    "moves": 10
+  },
+  {
+    "id": "20261228163254-c3b8",
+    "w": "Sonnet 5.6 · medium",
+    "b": "Opus 5.6 · medium",
+    "winner": "b",
+    "reason": "checkmate",
+    "moves": 24
+  },
+  {
+    "id": "20261228163250-6ebd",
+    "w": "Haiku 5.5 · medium",
+    "b": "Sonnet 5.6 · medium",
+    "winner": "b",
+    "reason": "checkmate",
+    "moves": 30
+  },
+  {
+    "id": "20261228163242-1dd8",
+    "w": "Opus 5.5 · medium",
+    "b": "Opus 5.6 · medium",
+    "winner": "b",
+    "reason": "checkmate",
+    "moves": 30
+  },
+  {
+    "id": "20261228163830-f59c",
+    "w": "Sonnet 5.6 · medium",
+    "b": "Haiku 5.5 · medium",
+    "winner": "w",
+    "reason": "checkmate",
+    "moves": 19
+  },
+  {
+    "id": "20261228163246-3f57",
+    "w": "Sonnet 5.5 · medium",
+    "b": "Sonnet 5.6 · medium",
+    "winner": "w",
+    "reason": "resign",
+    "moves": 39
+  },
+  {
+    "id": "20261228163650-4bf4",
+    "w": "Opus 5.6 · medium",
+    "b": "Sonnet 5.6 · medium",
+    "winner": "w",
+    "reason": "resign",
+    "moves": 31
+  },
+  {
+    "id": "20261228163914-5745",
+    "w": "Opus 5.6 · medium",
+    "b": "Opus 5.5 · medium",
+    "winner": "w",
+    "reason": "checkmate",
+    "moves": 31
+  },
+  {
+    "id": "20261228164404-460f",
+    "w": "Sonnet 5.6 · medium",
+    "b": "Sonnet 5.5 · medium",
+    "winner": "w",
+    "reason": "resign",
+    "moves": 35
+  },
+  {
+    "id": "20261228164718-a9fe",
+    "w": "Opus 5.5 · medium",
+    "b": "Opus 5.6 · medium",
+    "winner": "b",
+    "reason": "checkmate",
+    "moves": 27
+  },
+  {
+    "id": "20261228164332-5b6a",
+    "w": "Haiku 5.5 · medium",
+    "b": "Sonnet 5.6 · medium",
+    "winner": "b",
+    "reason": "checkmate",
+    "moves": 38
+  },
+  {
+    "id": "20261228163244-ccf3",
+    "w": "qwen4-35b-a3b-ud-iq4_xs · medium",
+    "b": "Opus 5.6 · medium",
+    "winner": "b",
+    "reason": "resign",
+    "moves": 26
+  },
+  {
+    "id": "20261228165358-3607",
+    "w": "Opus 5.6 · medium",
+    "b": "Opus 5.5 · medium",
+    "winner": "w",
+    "reason": "resign",
+    "moves": 26
+  },
+  {
+    "id": "20261228164421-babd",
+    "w": "Sonnet 5.6 · medium",
+    "b": "Opus 5.6 · medium",
+    "winner": "b",
+    "reason": "resign",
+    "moves": 52
+  },
+  {
+    "id": "20261228165522-dea9",
+    "w": "Sonnet 5.6 · medium",
+    "b": "Haiku 5.5 · medium",
+    "winner": "w",
+    "reason": "checkmate",
+    "moves": 22
+  },
+  {
+    "id": "20261228165835-b74a",
+    "w": "Opus 5.5 · medium",
+    "b": "Opus 5.6 · medium",
+    "winner": "b",
+    "reason": "resign",
+    "moves": 43
+  },
+  {
+    "id": "20261228170241-8c04",
+    "w": "Haiku 5.5 · medium",
+    "b": "Sonnet 5.6 · medium",
+    "winner": "b",
+    "reason": "checkmate",
+    "moves": 38
+  },
+  {
+    "id": "20261228170134-da61",
+    "w": "Opus 5.6 · medium",
+    "b": "Sonnet 5.6 · medium",
+    "winner": "w",
+    "reason": "checkmate",
+    "moves": 37
+  },
+  {
+    "id": "20261228170915-e893",
+    "w": "Opus 5.6 · medium",
+    "b": "Opus 5.5 · medium",
+    "winner": "w",
+    "reason": "resign",
+    "moves": 25
+  },
+  {
+    "id": "20261228165745-5dc3",
+    "w": "Opus 5.6 · medium",
+    "b": "qwen4-35b-a3b-ud-iq4_xs · medium",
+    "winner": "w",
+    "reason": "time",
+    "moves": 13
+  },
+  {
+    "id": "20261228165034-9ea0",
+    "w": "Sonnet 5.5 · medium",
+    "b": "Sonnet 5.6 · medium",
+    "winner": null,
+    "reason": "judges",
+    "moves": 60
+  },
+  {
+    "id": "20261228170930-e9d1",
+    "w": "Sonnet 5.6 · medium",
+    "b": "Haiku 5.5 · medium",
+    "winner": "b",
+    "reason": "judges",
+    "moves": 60
+  },
+  {
+    "id": "20261228171837-4917",
+    "w": "Sonnet 5.6 · medium",
+    "b": "Sonnet 5.5 · medium",
+    "winner": "w",
+    "reason": "resign",
+    "moves": 33
+  },
+  {
+    "id": "20261228171456-1ac0",
+    "w": "qwen4-35b-a3b-ud-iq4_xs · medium",
+    "b": "Opus 5.6 · medium",
+    "winner": "b",
+    "reason": "checkmate",
+    "moves": 13
+  },
+  {
+    "id": "20261228171321-d7a3",
+    "w": "Sonnet 5.6 · medium",
+    "b": "Opus 5.6 · medium",
+    "winner": "b",
+    "reason": "judges",
+    "moves": 60
+  },
+  {
+    "id": "20261228172610-b422",
+    "w": "Sonnet 5.5 · medium",
+    "b": "Sonnet 5.6 · medium",
+    "winner": "b",
+    "reason": "checkmate",
+    "moves": 38
+  },
+  {
+    "id": "20261228173434-1639",
+    "w": "Opus 5.6 · medium",
+    "b": "Sonnet 5.6 · medium",
+    "winner": "w",
+    "reason": "checkmate",
+    "moves": 37
+  },
+  {
+    "id": "20261228174105-14e5",
+    "w": "Sonnet 5.6 · medium",
+    "b": "Sonnet 5.5 · medium",
+    "winner": "w",
+    "reason": "checkmate",
+    "moves": 37
+  },
+  {
+    "id": "20261228203206-9280",
+    "w": "Opus 5.5 · medium",
+    "b": "Sonnet 5.6 · medium",
+    "winner": "b",
+    "reason": "resign",
+    "moves": 24
+  },
+  {
+    "id": "20261228203206-547d",
+    "w": "Haiku 5.5 · medium",
+    "b": "Opus 5.5 · medium",
+    "winner": "b",
+    "reason": "checkmate",
+    "moves": 27
+  },
+  {
+    "id": "20261228203719-aa70",
+    "w": "Opus 5.5 · medium",
+    "b": "Haiku 5.5 · medium",
+    "winner": "w",
+    "reason": "checkmate",
+    "moves": 16
+  },
+  {
+    "id": "20261228203206-c465",
+    "w": "qwen4-35b-a3b-ud-iq4_xs · medium",
+    "b": "Sonnet 5.6 · medium",
+    "winner": "b",
+    "reason": "time",
+    "moves": 13
+  },
+  {
+    "id": "20261228204119-336b",
+    "w": "Haiku 5.5 · medium",
+    "b": "Opus 5.5 · medium",
+    "winner": "b",
+    "reason": "checkmate",
+    "moves": 29
+  },
+  {
+    "id": "20261228203631-868d",
+    "w": "Sonnet 5.6 · medium",
+    "b": "Opus 5.5 · medium",
+    "winner": "b",
+    "reason": "checkmate",
+    "moves": 39
+  },
+  {
+    "id": "20261228204748-e396",
+    "w": "Opus 5.5 · medium",
+    "b": "Haiku 5.5 · medium",
+    "winner": "w",
+    "reason": "checkmate",
+    "moves": 43
+  },
+  {
+    "id": "20261228205545-2637",
+    "w": "Haiku 5.5 · medium",
+    "b": "Opus 5.5 · medium",
+    "winner": "w",
+    "reason": "checkmate",
+    "moves": 26
+  },
+  {
+    "id": "20261228204219-87e4",
+    "w": "Sonnet 5.6 · medium",
+    "b": "qwen4-35b-a3b-ud-iq4_xs · medium",
+    "winner": "w",
+    "reason": "checkmate",
+    "moves": 18
+  },
+  {
+    "id": "20261228205012-8c1b",
+    "w": "Opus 5.5 · medium",
+    "b": "Sonnet 5.6 · medium",
+    "winner": "b",
+    "reason": "resign",
+    "moves": 49
+  },
+  {
+    "id": "20261228210034-170f",
+    "w": "Opus 5.5 · medium",
+    "b": "Haiku 5.5 · medium",
+    "winner": "w",
+    "reason": "checkmate",
+    "moves": 25
+  },
+  {
+    "id": "20261228210422-231a",
+    "w": "Sonnet 5.6 · medium",
+    "b": "Opus 5.5 · medium",
+    "winner": "b",
+    "reason": "resign",
+    "moves": 39
+  },
+  {
+    "id": "20261228210718-e6c5",
+    "w": "Haiku 5.5 · medium",
+    "b": "Sonnet 5.5 · medium",
+    "winner": "b",
+    "reason": "judges",
+    "moves": 60
+  },
+  {
+    "id": "20261228211532-9af3",
+    "w": "Opus 5.5 · medium",
+    "b": "Sonnet 5.6 · medium",
+    "winner": "w",
+    "reason": "resign",
+    "moves": 31
+  },
+  {
+    "id": "20261228210235-4cf8",
+    "w": "qwen4-35b-a3b-ud-iq4_xs · medium",
+    "b": "Sonnet 5.6 · medium",
+    "winner": "b",
+    "reason": "time",
+    "moves": 16
+  },
+  {
+    "id": "20261228211948-503b",
+    "w": "Sonnet 5.5 · medium",
+    "b": "Haiku 5.5 · medium",
+    "winner": "b",
+    "reason": "judges",
+    "moves": 60
+  },
+  {
+    "id": "20261228212417-f1e1",
+    "w": "Sonnet 5.6 · medium",
+    "b": "Opus 5.5 · medium",
+    "winner": "w",
+    "reason": "resign",
+    "moves": 47
+  },
+  {
+    "id": "20261228212539-5bec",
+    "w": "Sonnet 5.6 · medium",
+    "b": "qwen4-35b-a3b-ud-iq4_xs · medium",
+    "winner": "w",
+    "reason": "resign",
+    "moves": 21
+  },
+  {
+    "id": "20261228213659-5177",
+    "w": "Haiku 5.5 · medium",
+    "b": "Sonnet 5.5 · medium",
+    "winner": "w",
+    "reason": "resign",
+    "moves": 25
+  },
+  {
+    "id": "20261228214426-1e4c",
+    "w": "Fable 5.2 · medium",
+    "b": "Opus 5.6 · medium",
+    "winner": "b",
+    "reason": "checkmate",
+    "moves": 54
+  },
+  {
+    "id": "20261228220145-66f1",
+    "w": "Opus 5.6 · medium",
+    "b": "Fable 5.2 · medium",
+    "winner": "w",
+    "reason": "checkmate",
+    "moves": 33
+  },
+  {
+    "id": "20261228222049-0739",
+    "w": "Haiku 5.5 · medium",
+    "b": "Sonnet 5.6 · medium",
+    "winner": "b",
+    "reason": "checkmate",
+    "moves": 46
+  },
+  {
+    "id": "20261228221127-050f",
+    "w": "Fable 5.2 · medium",
+    "b": "Opus 5.6 · medium",
+    "winner": "b",
+    "reason": "judges",
+    "moves": 60
+  },
+  {
+    "id": "20261228223230-dca8",
+    "w": "Opus 5.6 · medium",
+    "b": "Fable 5.2 · medium",
+    "winner": "w",
+    "reason": "resign",
+    "moves": 26
+  },
+  {
+    "id": "20261228223911-963d",
+    "w": "Fable 5.2 · medium",
+    "b": "Opus 5.6 · medium",
+    "winner": "b",
+    "reason": "checkmate",
+    "moves": 37
+  },
+  {
+    "id": "20261228224746-d0e4",
+    "w": "Opus 5.6 · medium",
+    "b": "Fable 5.2 · medium",
+    "winner": "w",
+    "reason": "resign",
+    "moves": 30
+  },
+  {
+    "id": "20261229201035-7109",
+    "w": "Haiku 5.5 · medium",
+    "b": "opencode-go/deepseek-v4.1-flash",
+    "winner": "w",
+    "reason": "checkmate",
+    "moves": 37
+  },
+  {
+    "id": "20261229202636-f955",
+    "w": "opencode-go/deepseek-v4.1-flash",
+    "b": "Haiku 5.5 · medium",
+    "winner": "b",
+    "reason": "resign",
+    "moves": 18
+  },
+  {
+    "id": "20261229203329-9a77",
+    "w": "Haiku 5.5 · medium",
+    "b": "opencode-go/deepseek-v4.1-flash",
+    "winner": "b",
+    "reason": "judges",
+    "moves": 60
+  },
+  {
+    "id": "20261229205743-a9aa",
+    "w": "opencode-go/deepseek-v4.1-flash",
+    "b": "Haiku 5.5 · medium",
+    "winner": "b",
+    "reason": "checkmate",
+    "moves": 11
+  },
+  {
+    "id": "20261229205953-c649",
+    "w": "Haiku 5.5 · medium",
+    "b": "opencode-go/deepseek-v4.1-flash",
+    "winner": "w",
+    "reason": "checkmate",
+    "moves": 28
+  },
+  {
+    "id": "20261229213214-8526",
+    "w": "Haiku 5.5 · medium",
+    "b": "opencode-go/kimi-k3.1-pro",
+    "winner": "w",
+    "reason": "resign",
+    "moves": 44
+  },
+  {
+    "id": "20261229214210-0237",
+    "w": "opencode-go/kimi-k3.1-pro",
+    "b": "Haiku 5.5 · medium",
+    "winner": "b",
+    "reason": "checkmate",
+    "moves": 13
+  },
+  {
+    "id": "20261229214419-aeb4",
+    "w": "Haiku 5.5 · medium",
+    "b": "opencode-go/kimi-k3.1-pro",
+    "winner": "b",
+    "reason": "checkmate",
+    "moves": 29
+  },
+  {
+    "id": "20261229215049-f4e1",
+    "w": "opencode-go/kimi-k3.1-pro",
+    "b": "Haiku 5.5 · medium",
+    "winner": "b",
+    "reason": "resign",
+    "moves": 21
+  },
+  {
+    "id": "20261229215410-c308",
+    "w": "Haiku 5.5 · medium",
+    "b": "opencode-go/kimi-k3.1-pro",
+    "winner": "w",
+    "reason": "checkmate",
+    "moves": 24
+  },
+  {
+    "id": "20261229220328-82d8",
+    "w": "Haiku 5.5 · medium",
+    "b": "opencode-go/glm-5.3",
+    "winner": "w",
+    "reason": "resign",
+    "moves": 21
+  },
+  {
+    "id": "20261229220641-9c89",
+    "w": "opencode-go/glm-5.3",
+    "b": "Haiku 5.5 · medium",
+    "winner": "b",
+    "reason": "checkmate",
+    "moves": 11
+  },
+  {
+    "id": "20261229220804-9a1c",
+    "w": "Haiku 5.5 · medium",
+    "b": "opencode-go/glm-5.3",
+    "winner": "w",
+    "reason": "resign",
+    "moves": 12
+  },
+  {
+    "id": "20261229221001-ae05",
+    "w": "opencode-go/glm-5.3",
+    "b": "Haiku 5.5 · medium",
+    "winner": "b",
+    "reason": "resign",
+    "moves": 22
+  },
+  {
+    "id": "20261229221548-17dd",
+    "w": "Haiku 5.5 · medium",
+    "b": "opencode-go/glm-5.3",
+    "winner": "w",
+    "reason": "checkmate",
+    "moves": 26
+  },
+  {
+    "id": "20261229222031-8faa",
+    "w": "Opus 5.6 · medium",
+    "b": "GPT-6.3-Astra · medium",
+    "winner": null,
+    "reason": "judges",
+    "moves": 60
+  },
+  {
+    "id": "20261229223349-70f9",
+    "w": "GPT-6.3-Astra · medium",
+    "b": "Opus 5.6 · medium",
+    "winner": "w",
+    "reason": "resign",
+    "moves": 44
+  },
+  {
+    "id": "20261229224243-6b20",
+    "w": "Opus 5.6 · medium",
+    "b": "GPT-6.3-Astra · medium",
+    "winner": "b",
+    "reason": "checkmate",
+    "moves": 54
+  },
+  {
+    "id": "20261229225532-3dbd",
+    "w": "GPT-6.3-Astra · medium",
+    "b": "Opus 5.6 · medium",
+    "winner": "w",
+    "reason": "checkmate",
+    "moves": 44
+  },
+  {
+    "id": "20261229230450-751b",
+    "w": "Opus 5.6 · medium",
+    "b": "GPT-6.3-Astra · medium",
+    "winner": "b",
+    "reason": "judges",
+    "moves": 60
+  },
+  {
+    "id": "20261230134651-0d48",
+    "w": "Opus 5.6 · medium",
+    "b": "GPT-6.2-Sol · medium",
+    "winner": "w",
+    "reason": "judges",
+    "moves": 60
+  },
+  {
+    "id": "20261230140227-4943",
+    "w": "GPT-6.2-Sol · medium",
+    "b": "Opus 5.6 · medium",
+    "winner": "b",
+    "reason": "checkmate",
+    "moves": 51
+  },
+  {
+    "id": "20261230141302-c7ce",
+    "w": "Opus 5.6 · medium",
+    "b": "GPT-6.2-Sol · medium",
+    "winner": "b",
+    "reason": "checkmate",
+    "moves": 33
+  },
+  {
+    "id": "20261230142010-2660",
+    "w": "GPT-6.2-Sol · medium",
+    "b": "Opus 5.6 · medium",
+    "winner": "b",
+    "reason": "checkmate",
+    "moves": 50
+  },
+  {
+    "id": "20261230143052-1f3c",
+    "w": "Opus 5.6 · medium",
+    "b": "GPT-6.2-Sol · medium",
+    "winner": "w",
+    "reason": "checkmate",
+    "moves": 53
+  },
+  {
+    "id": "20261230145253-708e",
+    "w": "Opus 5.6 · medium",
+    "b": "GPT-6.2-Sol · high",
+    "winner": "b",
+    "reason": "checkmate",
+    "moves": 36
+  },
+  {
+    "id": "20261230150334-b4fb",
+    "w": "GPT-6.2-Sol · high",
+    "b": "Opus 5.6 · medium",
+    "winner": "b",
+    "reason": "checkmate",
+    "moves": 32
+  },
+  {
+    "id": "20261230151222-4c7f",
+    "w": "Opus 5.6 · medium",
+    "b": "GPT-6.2-Sol · high",
+    "winner": "b",
+    "reason": "checkmate",
+    "moves": 19
+  },
+  {
+    "id": "20261230151553-d848",
+    "w": "GPT-6.2-Sol · high",
+    "b": "Opus 5.6 · medium",
+    "winner": "w",
+    "reason": "checkmate",
+    "moves": 58
+  },
+  {
+    "id": "20261230153145-93b3",
+    "w": "Opus 5.6 · medium",
+    "b": "GPT-6.2-Sol · high",
+    "winner": "b",
+    "reason": "checkmate",
+    "moves": 32
+  },
+  {
+    "id": "20261230160507-27d5",
+    "w": "Opus 5.6 · medium",
+    "b": "GPT-6.2-Sol · xhigh",
+    "winner": "b",
+    "reason": "checkmate",
+    "moves": 38
+  },
+  {
+    "id": "20261230161546-32ba",
+    "w": "GPT-6.2-Sol · xhigh",
+    "b": "Opus 5.6 · medium",
+    "winner": null,
+    "reason": "judges",
+    "moves": 60
+  },
+  {
+    "id": "20261230164312-ffb8",
+    "w": "Opus 5.6 · medium",
+    "b": "GPT-6.2-Sol · xhigh",
+    "winner": "w",
+    "reason": "checkmate",
+    "moves": 45
+  },
+  {
+    "id": "20261230165540-2f4f",
+    "w": "GPT-6.2-Sol · xhigh",
+    "b": "Opus 5.6 · medium",
+    "winner": "w",
+    "reason": "resign",
+    "moves": 52
+  },
+  {
+    "id": "20261230171402-08d6",
+    "w": "Opus 5.6 · medium",
+    "b": "GPT-6.2-Sol · xhigh",
+    "winner": "b",
+    "reason": "judges",
+    "moves": 60
+  },
+  {
+    "id": "20261230190305-7ad0",
+    "w": "GPT-6.2-Sol · xhigh",
+    "b": "Opus 5.6 · medium",
+    "winner": "w",
+    "reason": "judges",
+    "moves": 60
+  },
+  {
+    "id": "20261230193546-8fe7",
+    "w": "Opus 5.6 · medium",
+    "b": "GPT-6.2-Sol · xhigh",
+    "winner": "w",
+    "reason": "checkmate",
+    "moves": 40
+  },
+  {
+    "id": "20261230194605-ac1c",
+    "w": "GPT-6.2-Sol · xhigh",
+    "b": "Opus 5.6 · medium",
+    "winner": "w",
+    "reason": "resign",
+    "moves": 39
+  },
+  {
+    "id": "20261230200026-c6a9",
+    "w": "Opus 5.6 · medium",
+    "b": "GPT-6.2-Sol · xhigh",
+    "winner": "b",
+    "reason": "checkmate",
+    "moves": 31
+  },
+  {
+    "id": "20261230200722-a1ef",
+    "w": "GPT-6.2-Sol · xhigh",
+    "b": "Opus 5.6 · medium",
+    "winner": "b",
+    "reason": "checkmate",
+    "moves": 54
+  },
+  {
+    "id": "20261230202518-f990",
+    "w": "Opus 5.6 · high",
+    "b": "GPT-6.2-Sol · high",
+    "winner": "w",
+    "reason": "checkmate",
+    "moves": 48
+  },
+  {
+    "id": "20261230203753-2f16",
+    "w": "GPT-6.2-Sol · high",
+    "b": "Opus 5.6 · high",
+    "winner": "w",
+    "reason": "checkmate",
+    "moves": 55
+  },
+  {
+    "id": "20261230210145-1a84",
+    "w": "Opus 5.6 · high",
+    "b": "GPT-6.2-Sol · high",
+    "winner": "b",
+    "reason": "checkmate",
+    "moves": 47
+  },
+  {
+    "id": "20261230211535-0266",
+    "w": "GPT-6.2-Sol · high",
+    "b": "Opus 5.6 · high",
+    "winner": "b",
+    "reason": "checkmate",
+    "moves": 36
+  },
+  {
+    "id": "20261230212711-626f",
+    "w": "Opus 5.6 · high",
+    "b": "GPT-6.2-Sol · high",
+    "winner": "w",
+    "reason": "checkmate",
+    "moves": 56
+  },
+  {
+    "id": "20261230224719-e918",
+    "w": "Opus 5.6 · medium",
+    "b": "Gemini Hydrogen · medium",
+    "winner": "w",
+    "reason": "checkmate",
+    "moves": 46
+  },
+  {
+    "id": "20261230225632-1580",
+    "w": "Opus 5.6 · medium",
+    "b": "Gemini Helium · medium",
+    "winner": "w",
+    "reason": "silence",
+    "moves": 31
+  },
+  {
+    "id": "20261231100241-14c0",
+    "w": "GPT-6.2-Sol · high",
+    "b": "Opus 5.6 · high",
+    "winner": "b",
+    "reason": "checkmate",
+    "moves": 57
+  },
+  {
+    "id": "20261231101722-0b98",
+    "w": "Opus 5.6 · xhigh",
+    "b": "GPT-6.2-Sol · xhigh",
+    "winner": "w",
+    "reason": "judges",
+    "moves": 60
+  },
+  {
+    "id": "20261231104458-b95d",
+    "w": "GPT-6.2-Sol · xhigh",
+    "b": "Opus 5.6 · xhigh",
+    "winner": "w",
+    "reason": "resign",
+    "moves": 34
+  },
+  {
+    "id": "20261231110118-b600",
+    "w": "Opus 5.6 · xhigh",
+    "b": "GPT-6.2-Sol · xhigh",
+    "winner": "w",
+    "reason": "checkmate",
+    "moves": 50
+  },
+  {
+    "id": "20261231112054-e751",
+    "w": "GPT-6.2-Sol · xhigh",
+    "b": "Opus 5.6 · xhigh",
+    "winner": "b",
+    "reason": "checkmate",
+    "moves": 50
+  },
+  {
+    "id": "20261231115315-aad2",
+    "w": "Opus 5.6 · xhigh",
+    "b": "GPT-6.2-Sol · xhigh",
+    "winner": "w",
+    "reason": "judges",
+    "moves": 60
+  },
+  {
+    "id": "20261231121821-0802",
+    "w": "GPT-6.2-Sol · xhigh",
+    "b": "Opus 5.6 · xhigh",
+    "winner": "b",
+    "reason": "checkmate",
+    "moves": 60
+  },
+  {
+    "id": "20261231124812-2031",
+    "w": "GPT-6.3-Astra · medium",
+    "b": "Opus 5.6 · medium",
+    "winner": null,
+    "reason": "judges",
+    "moves": 60
+  },
+  {
+    "id": "20261231130017-3b94",
+    "w": "GPT-6.2-Sol · medium",
+    "b": "Opus 5.6 · medium",
+    "winner": "w",
+    "reason": "checkmate",
+    "moves": 26
+  },
+  {
+    "id": "20261231130622-6797",
+    "w": "GPT-6.2-Sol · high",
+    "b": "Opus 5.6 · medium",
+    "winner": "b",
+    "reason": "checkmate",
+    "moves": 41
+  },
+  {
+    "id": "20261231150245-200d",
+    "w": "Opus 5.6 · high",
+    "b": "GPT-6.3-Astra · medium",
+    "winner": "w",
+    "reason": "judges",
+    "moves": 60
+  },
+  {
+    "id": "20261231152006-c8fe",
+    "w": "GPT-6.3-Astra · medium",
+    "b": "Opus 5.6 · high",
+    "winner": "w",
+    "reason": "checkmate",
+    "moves": 35
+  },
+  {
+    "id": "20261231152811-4545",
+    "w": "Opus 5.6 · high",
+    "b": "GPT-6.3-Astra · medium",
+    "winner": "w",
+    "reason": "checkmate",
+    "moves": 52
+  },
+  {
+    "id": "20261231154247-1172",
+    "w": "GPT-6.3-Astra · medium",
+    "b": "Opus 5.6 · high",
+    "winner": null,
+    "reason": "judges",
+    "moves": 60
+  },
+  {
+    "id": "20261231160123-6aba",
+    "w": "Opus 5.6 · high",
+    "b": "GPT-6.3-Astra · medium",
+    "winner": "w",
+    "reason": "judges",
+    "moves": 60
+  },
+  {
+    "id": "20261231162128-ad8b",
+    "w": "GPT-6.3-Astra · medium",
+    "b": "Opus 5.6 · high",
+    "winner": "w",
+    "reason": "judges",
+    "moves": 60
+  },
+  {
+    "id": "20270101104228-1d22",
+    "w": "Opus 5.6 · medium",
+    "b": "Gemini Neon · medium",
+    "winner": "w",
+    "reason": "judges",
+    "moves": 60
+  }
+]

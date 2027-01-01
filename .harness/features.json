@@ -527,6 +527,23 @@
         "repetición",
         "historial"
       ]
+    },
+    {
+      "id": "F-031",
+      "title": "Catálogo de partidas reales desde resultados/",
+      "owner": "coder",
+      "state": "Verified",
+      "priority": "P1",
+      "acceptance": [
+        "Excluir prácticas de Stockfish",
+        "Leer los resultados desde Git sin publicar las repeticiones privadas",
+        "Filtrar el historial por rival"
+      ],
+      "keywords": [
+        "interfaz",
+        "repetición",
+        "historial"
+      ]
     }
   ]
 }

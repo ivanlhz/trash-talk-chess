@@ -103,6 +103,7 @@ function receive(message: Message): void {
 }
 
 if (spectator) {
+  if (new URLSearchParams(location.search).has('moves')) document.body.dataset.movesOnly = ''
   try {
     const events = await unpack(document.documentElement.dataset.replay || location.hash.slice(1))
     show('match')

@@ -248,3 +248,6 @@
 .share-game input { width: 100%; padding: 8px; }
 .share-game h2 { font-size: 32px; font-stretch: 72%; }
 .share-game .link { color: inherit; }
+
+body[data-moves-only] :is(.time, .meter, .odds-figures, .voices, .odds-note span:first-child, .chat-empty, .mind .plan) { display:none }
+body[data-moves-only] .controls button[data-stats], body[data-moves-only] .sheet-actions button[data-stats] { display:none }

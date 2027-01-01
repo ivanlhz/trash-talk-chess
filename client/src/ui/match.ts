@@ -81,7 +81,7 @@ export class MatchView {
     fx: h('div', { class: 'fx', 'aria-hidden': 'true' }),
     moves: h('ol', { class: 'moves', 'aria-label': tr('Jugadas', 'Moves'), tabindex: '0' }),
     controls: h('div', { class: 'controls' }),
-    dataButton: h('button', { type: 'button', class: 'control', onclick: () => this.openData() }, tr('Datos', 'Stats')),
+    dataButton: h('button', { type: 'button', class: 'control', 'data-stats': true, onclick: () => this.openData() }, tr('Datos', 'Stats')),
     voice: voiceButton(),
     soundButton: soundButton('control'),
     cost: h('div', { class: 'result-cost' }),
@@ -645,7 +645,7 @@ export class MatchView {
             ? h('button', { type: 'button', class: 'go', onclick: () => void this.send('/api/stop') }, tr('Parar la serie', 'Stop series'))
             : h('button', { type: 'button', class: 'go', onclick: () => void this.rematch() }, score ? tr('Repetir la serie', 'Repeat series') : tr('Revancha', 'Rematch'))]),
           h('button', { type: 'button', class: this.player ? 'go' : 'go go-ghost', onclick: () => { if (this.player) this.player.start(); else watch(this.log) } }, this.player ? tr('Ver otra vez', 'Watch again') : tr('Ver repetición', 'Watch replay')),
-          h('button', { type: 'button', class: 'plain', onclick: () => this.openData() }, tr('Datos', 'Stats')),
+          h('button', { type: 'button', class: 'plain', 'data-stats': true, onclick: () => this.openData() }, tr('Datos', 'Stats')),
           !spectator && h('button', { type: 'button', class: 'plain', onclick: () => void share(this.log) }, tr('Compartir', 'Share')),
           !spectator && h('button', { type: 'button', class: 'plain plain-history', onclick: openHistory }, tr('Historial', 'History')),
           !spectator && h('button', { type: 'button', class: 'plain', onclick: () => { if (this.player) return this.exitReplay(); if (this.series?.next) void this.send('/api/stop'); this.onNew() } }, this.player ? tr('Salir', 'Exit') : tr('Nuevo duelo', 'New duel')),

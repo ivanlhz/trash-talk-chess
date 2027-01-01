@@ -141,9 +141,9 @@ flowchart LR
 
 ## Public arena
 
-The [public website](https://ivanlhz.github.io/trash-talk-chess/) lists selected finished games. The first three are practice matches between Stockfish levels with scripted banter and a 20-move limit. The site computes standings from the same replays it shows.
+The [public website](https://ivanlhz.github.io/trash-talk-chess/) lists selected finished games. The build reads `resultados/index.json` in Git. Each entry contains player labels, effort, move count and result. Optional replays are checked against the index. Stockfish practice games are excluded. When no replays are selected, the homepage plays the existing public Gemini example from `.harness/progress/results/F-028/` outside the standings.
 
-- Run `bun run arena:add <game-id>` to prepare a finished game from `data/partidas/`. Use the filename without its extension. Review player names and chat before committing the new file in `arena/games/`. Only include games you want to make public.
+- Run `bun run arena:add <game-id>` or `bun run arena:add --all` to import new completed AI games from `data/partidas.jsonl` and `data/partidas/`. Set `DATA_DIR` to use another checkout. By default this updates the results index only. Add `--replay` for moves, or `--replay --chat` to include public chat, timings and evaluations where available. Existing replays are preserved. Review the files before publishing. Private plans, token usage, costs and credentials stay local.
 - Run `bun run build:arena` to validate the replays and build the bilingual landing page and standalone viewer. Serve `arena/dist/` as a static site. The GitHub Pages branch `gh-pages` contains only that output and an empty `.nojekyll`. Refresh that branch after adding games. Local games never sync automatically.
 - For public replay links from the local lobby, set `VITE_VIEWER_URL=https://ivanlhz.github.io/trash-talk-chess/watch.html` in the build environment. A link does not add a match to the public standings.
 
