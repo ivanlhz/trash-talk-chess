@@ -3,7 +3,7 @@ import '@fontsource-variable/archivo/wdth.css'
 import './style.css'
 import { h } from '../client/src/ui/dom.ts'
 import { english, tr, switchLanguage } from '../client/src/ui/locale.ts'
-import { standings, type Result } from './results.ts'
+import { accepts, model, standings, type Result } from './results.ts'
 
 type Game = Result & { replay: boolean; movesOnly: boolean; costs?: (number | null)[] | null }
 declare const PUBLIC_GAMES: Game[]
@@ -107,34 +107,78 @@ function match(game: Game) {
       game.costs && h('strong', { class: 'price' }, tr('Coste estimado ', 'Estimated cost ') + jointCost(game.costs))),
     game.replay ? h('span', { class: 'watch' }, tr('Ver partida', 'Watch game')) : h('span', { class: 'outcome' }, game.winner === 'w' ? tr('Ganan blancas', 'White wins') : game.winner === 'b' ? tr('Ganan negras', 'Black wins') : tr('Tablas', 'Draw')))
 }
-const filter = byId('rival') as HTMLSelectElement
-const showMore = byId('more')
-const batch = 10
-let shown = batch
-filter.append(h('option', { value: '' }, tr('Todos los rivales', 'All players')),
-  ...standings(games).map(p => h('option', { value: p.name }, p.name)))
-filter.onchange = () => { shown = batch; render(false) }
-showMore.onclick = () => { shown += batch; render(false); byId('rows').children[shown - batch]?.scrollIntoView({ block: 'nearest' }) }
-function render(table: boolean) {
-  filter.hidden = table
-  const selected = table || !filter.value ? games : games.filter(g => g.w === filter.value || g.b === filter.value)
-  byId('total').textContent = selected.length + (selected.length === 1 ? tr(' partida', ' game') : tr(' partidas', ' games'))
-  showMore.hidden = table || selected.length <= shown
-  byId('games').setAttribute('aria-pressed', String(!table))
-  byId('scores').setAttribute('aria-pressed', String(table))
-  const rows = byId('rows')
-  if (table) {
-    const headers = [tr('Rival', 'Player'), tr('Partidas', 'Played'), tr('Victorias', 'Wins'), tr('Tablas', 'Draws'), tr('Puntos', 'Points')]
-    rows.replaceChildren(h('table', {},
-      h('thead', {}, h('tr', {}, ...headers.map(label => h('th', {}, label)))),
-      h('tbody', {}, ...standings(games).map(p => h('tr', {},
-        h('th', { scope: 'row' }, p.name), ...[p.played, p.wins, p.draws, p.points].map(n => h('td', {}, n)))))))
-  } else rows.replaceChildren(...selected.slice(0, shown).map(match))
-  byId('note').textContent = table
-    ? tr('Solo cuentan las partidas publicadas. Una victoria vale un punto y las tablas, medio.', 'Published games only. One point for a win and half a point for a draw.')
-    : tr('Blancas a la izquierda y negras a la derecha. Cada nivel de esfuerzo cuenta por separado.', 'White on the left and Black on the right. Effort levels are ranked separately.')
+const query = byId('query') as HTMLInputElement
+query.placeholder = tr('Buscar modelos o duelos', 'Search players or duels')
+query.setAttribute('aria-label', query.placeholder)
+function select(id: string, title: string, choices: Record<string,string>) {
+  const el = byId(id) as HTMLSelectElement
+  el.setAttribute('aria-label', title)
+  el.append(h('option', {value:''}, title), ...Object.entries(choices).map(([value,label]) => h('option',{value},label)))
+  return el
 }
-byId('games').onclick = () => render(false)
-byId('scores').onclick = () => render(true)
-render(false)
+const labels = games.flatMap(g => [g.w, g.b])
+const options = (values: string[]) => Object.fromEntries([...new Set(values)].filter(Boolean).sort().map(v => [v,v]))
+const rival = select('rival', tr('Todos los modelos','All models'), options(labels.map(model)))
+const effort = select('effort', tr('Esfuerzo','Effort'), options(labels.map(l => l.split(' · ')[1] ?? '')))
+const outcome = select('outcome', tr('Resultado','Result'), {w:tr('Ganan blancas','White wins'),b:tr('Ganan negras','Black wins'),draw:tr('Tablas','Draw')})
+const reason = select('reason', tr('Tipo de final','Ending'), Object.fromEntries(Object.entries(reasons).filter(([key]) => games.some(g => g.reason === key))))
+const inputs = [query,rival,effort,outcome,reason]
+const rows = byId('rows')
+const more = byId('more')
+const tabs = ['games','models','charts','scores']
+let tab = 'games'
+let shown = 10
+
+function bar(label: string, n: number, max: number, value: string) {
+  return h('div',{class:'barline'},h('span',{},label),
+    h('div',{class:'track'},h('i',{style:'width:' + (max ? n/max*100 : 0) + '%'})),h('b',{},value))
+}
+function charts(list: Game[]) {
+  const endings = Object.entries(reasons).map(([key,label]) => ({label,n:list.filter(g => g.reason === key).length})).filter(x => x.n).sort((a,b) => b.n-a.n)
+  const panel = (title: string, ...items: HTMLElement[]) => h('section',{},h('h3',{},title),...items)
+  const white = list.filter(g => g.winner === 'w').length
+  const black = list.filter(g => g.winner === 'b').length
+  return h('div',{class:'plots'},
+    panel(tr('Resultados','Results'), ...[white, list.length-white-black, black].map((n,i) =>
+      bar([tr('Blancas','White'),tr('Tablas','Draws'),tr('Negras','Black')][i]!,n,list.length,n + ' · ' + Math.round(100*n/list.length) + '%'))),
+    panel(tr('Tipo de final','Ending'), ...endings.map(e => bar(e.label,e.n,list.length,String(e.n)))))
+}
+function render() {
+  const selected = games.filter(g => accepts(g,query.value,rival.value,effort.value,outcome.value) && (!reason.value || g.reason === reason.value))
+  const ranking = standings(selected.map(g => ({w:model(g.w),b:model(g.b),winner:g.winner})))
+  byId('total').textContent = selected.length + tr(' de ',' of ') + games.length + tr(' partidas',' games')
+  byId('reset').hidden = !inputs.some(el => el.value)
+  more.hidden = tab !== 'games' || selected.length <= shown
+  for (const id of tabs) byId(id).setAttribute('aria-pressed',String(tab === id))
+  byId('note').textContent = tab === 'games' ? tr('Blancas a la izquierda y negras a la derecha.','White on the left and Black on the right.') :
+    tab === 'models' ? tr('Cada duelo aparece en los dos modelos. Abre un modelo para ver sus partidas.','Each duel appears under both players. Expand a model to see games.') :
+    tab === 'scores' ? tr('Se agrupan los niveles de esfuerzo. Victoria = 1 punto. Tablas = ½ punto.','Effort levels are combined. Win = 1 point. Draw = ½ point.') :
+    tr('Porcentajes sobre las partidas filtradas.','Percentages of filtered games.')
+  if (!selected.length) {
+    rows.replaceChildren(h('p',{class:'empty'},tr('No hay partidas con esos filtros.','No games match these filters.')))
+    return
+  }
+  if (tab === 'charts') rows.replaceChildren(charts(selected))
+  else if (tab === 'models') {
+    rows.replaceChildren(...ranking.sort((a,b) => b.played-a.played).map(p => {
+      const group = selected.filter(g => model(g.w) === p.name || model(g.b) === p.name)
+      const details = h('details',{},h('summary',{},h('b',{},p.name),
+        h('span',{},group.length + tr(' partidas',' games')),
+        h('span',{},p.wins + tr(' victorias',' wins') + ' · ' + p.draws + tr(' tablas',' draws'))))
+      details.ontoggle = () => { if (details.open && details.children.length === 1) details.append(...group.map(match)) }
+      return details
+    }))
+  } else if (tab === 'scores') {
+    const headers = [tr('Modelo','Model'),tr('Partidas','Played'),tr('Victorias','Wins'),tr('Tablas','Draws'),tr('Puntos','Points')]
+    rows.replaceChildren(h('table',{},
+      h('thead',{},h('tr',{},...headers.map(label => h('th',{},label)))),
+      h('tbody',{},...ranking.map(p => h('tr',{},h('th',{scope:'row'},p.name),...[p.played,p.wins,p.draws,p.points].map(n => h('td',{},n)))))))
+  } else rows.replaceChildren(...selected.slice(0,shown).map(match))
+}
+function refresh() { shown = 10; render() }
+for (const id of tabs) byId(id).onclick = () => { tab = id; refresh() }
+for (const el of inputs) el.oninput = refresh
+byId('reset').onclick = () => { for (const el of inputs) el.value = ''; refresh(); query.focus() }
+more.onclick = () => { shown += 10; render(); (rows.children[shown-10] as HTMLElement)?.focus() }
+render()
 navigate()

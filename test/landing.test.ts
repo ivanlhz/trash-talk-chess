@@ -57,3 +57,12 @@ test('un duelo sin chat conserva el análisis y omite frases y despedidas', asyn
   assert.ok(log.some(e => e.type === 'move' && e.ms > 0))
   assert.ok(log.every(e => e.type !== 'chat' && (e.type !== 'move' || !e.say) && (e.type !== 'end' || !e.lastWords)))
 })
+
+import { model, accepts } from '../arena/results.ts'
+test('filtros por modelo, esfuerzo del mismo jugador y búsqueda de pareja', () => {
+  const g = { w: 'Opus 5.6 · high', b: 'GPT-6.3-Astra · medium', winner: 'w' as const }
+  assert.equal(model(g.w), 'Opus 5.6')
+  assert.ok(accepts(g, 'opus gpt astra', 'Opus 5.6', 'high', 'w'))
+  assert.ok(!accepts(g, '', 'Opus 5.6', 'medium', ''))
+  assert.ok(!accepts(g, '', '', '', 'draw'))
+})

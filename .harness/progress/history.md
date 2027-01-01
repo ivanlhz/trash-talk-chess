@@ -158,3 +158,6 @@ Entry format:
 
 ## 2027-01-01 · F-032 · Publicación autorizada
 El usuario autorizó publicar las 124 partidas con jugadas, costes y estadísticas. Se excluyeron los chats, los planes y las credenciales. Se verificaron las 124 exportaciones contra el historial original. 61 pruebas superadas.
+
+## F-033 · Explorador de resultados
+Grupos por modelo, búsqueda, filtros compartidos, gráficas y márgenes adaptables. Ver results/F-033-1.md y reviews/F-033-1.md.

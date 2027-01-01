@@ -34,3 +34,11 @@ export function standings(games: Pick<Result, 'w' | 'b' | 'winner'>[]) {
   }
   return [...scores.values()].sort((a,b) => b.points - a.points || b.wins - a.wins || a.name.localeCompare(b.name))
 }
+
+export const model = (label: string) => label.split(' · ')[0]!
+export function accepts(game: Pick<Result, 'w' | 'b' | 'winner'>, query: string, player: string, effort: string, outcome: string) {
+  const text = (game.w + ' ' + game.b).toLowerCase()
+  return (!outcome || (game.winner ?? 'draw') === outcome) &&
+    query.trim().toLowerCase().split(/\s+/).every(word => text.includes(word)) &&
+    [game.w, game.b].some(label => (!player || model(label) === player) && (!effort || label.endsWith(' · ' + effort)))
+}

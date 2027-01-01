@@ -561,6 +561,22 @@
         "repetición",
         "historial"
       ]
+    },
+    {
+      "id": "F-033",
+      "title": "Explorar resultados por modelo",
+      "owner": "coder",
+      "state": "Verified",
+      "priority": "P1",
+      "acceptance": [
+        "Buscar y filtrar partidas",
+        "Comparar modelos y finales con gráficas",
+        "Abrir repeticiones desde cada grupo"
+      ],
+      "keywords": [
+        "interfaz",
+        "historial"
+      ]
     }
   ]
 }
