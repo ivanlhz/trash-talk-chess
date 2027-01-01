@@ -544,6 +544,23 @@
         "repetición",
         "historial"
       ]
+    },
+    {
+      "id": "F-032",
+      "title": "Costes, estadísticas y visor local de resultados",
+      "owner": "coder",
+      "state": "Verified",
+      "priority": "P1",
+      "acceptance": [
+        "Acceder a cada repetición desde resultados",
+        "Comparar costes y estadísticas finales sin planes privados",
+        "Abrir el catálogo local sin servidor"
+      ],
+      "keywords": [
+        "interfaz",
+        "repetición",
+        "historial"
+      ]
     }
   ]
 }

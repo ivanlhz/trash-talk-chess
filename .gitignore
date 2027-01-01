@@ -6,3 +6,5 @@ client/dist/
 data/
 .harness/progress/results/**/*.png
 arena/dist/
+
+arena/local.html

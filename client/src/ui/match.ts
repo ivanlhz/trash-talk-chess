@@ -1,3 +1,4 @@
+import type { PublicStats } from '../../../shared/publicStats.ts'
 import { share, spectator } from './share.ts'
 import { switchLanguage } from './locale.ts'
 import { tr } from './locale.ts'
@@ -17,7 +18,7 @@ import { Replay } from './replay.ts'
 import { sound, soundButton } from './audio.ts'
 import { eventSound } from './sound.ts'
 import { begin, byValue, material, reduce, type MatchState } from './state.ts'
-import { dollars, jointCost } from './numbers.ts'
+import { dollars, jointCost, duration, percent } from './numbers.ts'
 import { meter, openStats } from './stats.ts'
 import type { Territory } from './territory.ts'
 import { effortLabel } from './labels.ts'
@@ -55,6 +56,7 @@ export class MatchView {
   /** Instante en que está parado el reloj de una repetición. */
   private heldAt: number | null = null
   private log: LoggedEvent[] = []
+  private finalStats?: MatchState
   private player: Replay | null = null
   private leave: () => void = () => {}
   private view: 'cinema' | 'top' = 'cinema'
@@ -117,13 +119,30 @@ export class MatchView {
   get replaying(): boolean { return this.player !== null }
 
   /** Vuelve a pasar una partida acabada, con el mismo aspecto que en directo. */
-  replay(events: LoggedEvent[], leave: () => void): void {
+  replay(events: LoggedEvent[], leave: () => void, totals?: PublicStats): void {
     const tape = makeTape(events)
     if (!tape) return
     this.player?.close()
     this.clear()
     this.log = [...events]
     this.leave = leave
+    const first = events[0]
+    this.finalStats = undefined
+    if (totals && first?.type === 'start') {
+      const complete = begin(first)
+      for (const event of events.slice(1)) reduce(complete, event)
+      for (const c of COLORS) {
+        Object.assign(complete.tally[c], totals[c])
+        complete.players[c].billing = totals[c].billing
+      }
+      this.finalStats = complete
+      document.body.dataset.totals = ''
+      if (!events.some(e => e.type === 'chat' || (e.type === 'move' && e.say))) {
+        document.body.dataset.noChat = ''
+        this.el.voice.hidden = true
+      }
+      this.el.dataButton.textContent = tr('Estadísticas', 'Stats')
+    }
     const player = this.player = new Replay({
       load: (part) => this.show(part, part.at(-1)?.t ?? 0),
       push: (event) => { this.origin = Date.now() - event.t; this.queue.push(event) },
@@ -160,7 +179,7 @@ export class MatchView {
   }
 
   private openData(): void {
-    if (this.state) this.stats = openStats(this.state, () => downloadLog(this.log))
+    if (this.state) this.stats = openStats(this.finalStats ?? this.state, () => downloadLog(this.log))
   }
 
   clear(): void {
@@ -438,9 +457,9 @@ export class MatchView {
   }
 
   private paintMeters(): void {
-    for (const c of COLORS) fill(this.el.meter[c], ...meter(this.state!, c))
+    for (const c of COLORS) fill(this.el.meter[c], ...meter(this.finalStats ?? this.state!, c))
     // El consumo de la última respuesta llega con el resultado ya en pantalla.
-    const { players, tally } = this.state!
+    const { players, tally } = this.finalStats ?? this.state!
     const costs = COLORS.map((c) => tally[c].usage?.cost ?? null)
     fill(this.el.cost, h('p', { class: 'result-total' }, h('span', {}, tr('Coste de la partida', 'Game cost')), h('strong', {}, jointCost(costs))),
       ...(costs.some((c) => c !== null) ? COLORS.map((c, i) => h('p', { class: `say-${c}` }, h('span', {}, posterName(players[c].modelLabel), effortIcon(players[c].effort)), h('strong', {}, dollars(costs[i]!)))) : []))
@@ -509,7 +528,10 @@ export class MatchView {
     const move = plan[color]
     const parts: Node[] = []
     if (spectator) {
-      const quote = state.chat.findLast(line => line.color === color)?.text
+      const totals = this.finalStats?.tally[color]
+      const quote = totals && document.body.hasAttribute('data-no-chat')
+        ? [tr('Precisión ', 'Accuracy ') + percent(totals.accuracy), duration(totals.ms), dollars(totals.usage?.cost ?? null)].join(' · ')
+        : state.chat.findLast(line => line.color === color)?.text
       fill(this.el.mind[color],
         h('h2', { class: 'mind-title' }, SIDE[color], move && h('span', {}, figurine(move.san, color))),
         h('p', { class: 'plan', 'data-long': (quote?.length ?? 0) > LONG }, quote || '…'))
@@ -549,6 +571,13 @@ export class MatchView {
     const pinned = !live || box.scrollHeight - box.scrollTop - box.clientHeight < 60
     const row = ({ color, text }: MatchState['chat'][number]) => h('li', { class: `line line-${color}`, 'data-asks': text.includes('?'), 'data-long': text.length > LONG },
       h('span', { class: 'hidden-text' }, `${posterName(players[color].modelLabel)}: `), text)
+    if (!chat.length && this.finalStats && document.body.hasAttribute('data-no-chat')) {
+      const { w, b } = this.finalStats.tally
+      fill(box, h('li', { class: 'summary-cost' },
+        tr('Coste estimado de la partida ', 'Estimated game cost '), jointCost([w.usage?.cost ?? null, b.usage?.cost ?? null]),
+        h('button', { type: 'button', onclick: () => this.openData() }, tr('Ver estadísticas', 'View stats'))))
+      return
+    }
     if (!chat.length) fill(box, h('li', { class: 'chat-empty' }, tr('Aún no se han dicho nada.', 'No banter yet.')))
     else if (!live) fill(box, ...chat.map(row))
     else {
@@ -637,7 +666,7 @@ export class MatchView {
       h('div', { class: 'result-main', role: 'status' }, winner && h('p', { class: `tag tag-${winner}` }, tr('Gana', 'Wins'), effortIcon(state.players[winner].effort)), name),
       h('div', { class: 'result-side' },
         h('p', { class: 'result-reason' }, `${endReason(reason, winner, state.players)} ${full === 1 ? tr('Una jugada.', 'One move.') : tr(`${full} jugadas.`, `${full} moves.`)}`),
-        !spectator && this.el.cost,
+        (!spectator || this.finalStats) && this.el.cost,
         standing && h('p', { class: 'result-series' }, standing),
         farewell && loser && h('p', { class: `result-words say-${loser}`, 'data-long': farewell.length > LONG }, h('span', {}, `${lastWords ? tr('Últimas palabras', 'Last words') : tr('Lo último que dijo', 'Last line from')} ${lastWords ? tr('de ', 'from ') : ''}${posterName(state.players[loser].modelLabel)}`), `«${farewell}»`),
         h('div', { class: 'sheet-actions' },

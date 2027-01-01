@@ -1,3 +1,4 @@
+import type { PublicStats } from '../../shared/publicStats.ts'
 import { spectator } from './ui/share.ts'
 import { unpack } from '../../shared/spectator.ts'
 import { switchLanguage } from './ui/locale.ts'
@@ -103,11 +104,18 @@ function receive(message: Message): void {
 }
 
 if (spectator) {
-  if (new URLSearchParams(location.search).has('moves')) document.body.dataset.movesOnly = ''
+  if (document.documentElement.hasAttribute('data-legacy') || new URLSearchParams(location.search).has('moves')) document.body.dataset.movesOnly = ''
   try {
     const events = await unpack(document.documentElement.dataset.replay || location.hash.slice(1))
+    const id = new URLSearchParams(location.search).get('stats')
+    const embedded = document.documentElement.dataset.totals
+    let totals: PublicStats | undefined = embedded ? JSON.parse(decodeURIComponent(embedded)) : undefined
+    if (id && /^\d{14}-[a-f0-9]{4}$/.test(id)) {
+      const response = await fetch('./resultados/' + id + '.json')
+      if (response.ok) totals = await response.json() as PublicStats
+    }
     show('match')
-    match.replay(events, () => location.reload())
+    match.replay(events, () => location.reload(), totals)
   } catch {
     app.replaceChildren(h('div', { class: 'loading', role: 'alert' }, h('p', { class: 'wordmark' }, 'Trash Talk Chess'),
       h('p', { class: 'loading-text' }, tr('Abre un enlace de partida válido.', 'Open a valid game link.')),

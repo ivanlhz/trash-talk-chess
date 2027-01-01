@@ -7,6 +7,7 @@
   "scripts": {
     "start": "bun run build && bun server/index.ts",
     "build": "bunx --bun vite build client --logLevel warn && bun client/standalone.ts",
+    "arena:offline": "bun run build:arena && bun arena/offline.ts",
     "arena:add": "bun arena/add.ts",
     "build:arena": "bun run build && bunx --bun vite build arena",
     "dev": "bun --watch server/index.ts",

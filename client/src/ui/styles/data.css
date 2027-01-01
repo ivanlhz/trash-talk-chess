@@ -249,5 +249,16 @@
 .share-game h2 { font-size: 32px; font-stretch: 72%; }
 .share-game .link { color: inherit; }
 
-body[data-moves-only] :is(.time, .meter, .odds-figures, .voices, .odds-note span:first-child, .chat-empty, .mind .plan) { display:none }
-body[data-moves-only] .controls button[data-stats], body[data-moves-only] .sheet-actions button[data-stats] { display:none }
+body[data-moves-only] :is(.time, .odds-figures, .odds-note span:first-child, .voices, .chat-empty, .mind .plan, .times, .times-readout) { display:none }
+body[data-moves-only]:not([data-totals]) :is(.meter, button[data-stats]) { display:none }
+body[data-totals] .controls button[data-stats] { font-weight:800; text-decoration:underline; text-underline-offset:3px }
+
+body[data-totals] .data-body > .data-notes:first-child { margin: 0 auto 20px; }
+@media (max-width: 600px) {
+  body[data-totals] .data-head { flex-wrap:wrap; gap:12px; align-items:center }
+  body[data-totals] .data-head h2 { flex-basis:100%; font-size:28px }
+}
+
+body[data-totals] .mind .plan { display:block }
+.summary-cost { margin:auto; padding:14px; text-align:center; font-weight:650; color:var(--bone); }
+.summary-cost button { display:block; margin:10px auto 0; text-decoration:underline; text-underline-offset:4px; }

@@ -7,16 +7,16 @@ const qualities: Quality[] = ['best','brilliant','good','inaccuracy','mistake','
 const limit = 512 * 1024
 
 // Lista explícita de datos públicos. Nunca se serializa el registro entero.
-export async function pack(events: LoggedEvent[]): Promise<string> {
+export async function pack(events: LoggedEvent[], includeChat = true): Promise<string> {
   const start = events[0], end = events.find(e => e.type === 'end')
   if (start?.type !== 'start' || !end) throw Error('Incomplete game')
   const rows: unknown[][] = []
   for (const e of events) {
-    if (e.type === 'move') rows.push(['m', e.san, e.say, e.ms])
-    if (e.type === 'chat') rows.push(['c', e.color, e.text])
+    if (e.type === 'move') rows.push(['m', e.san, includeChat ? e.say : '', e.ms])
+    if (includeChat && e.type === 'chat') rows.push(['c', e.color, e.text])
     if (e.type === 'eval') rows.push(['e', e.ply, e.cp, e.mate, e.win, e.quality, e.best, e.accuracy])
   }
-  return encode(start.white, start.black, start.config.language, rows, end)
+  return encode(start.white, start.black, start.config.language, rows, includeChat ? end : { winner: end.winner, reason: end.reason })
 }
 
 // Los historiales antiguos solo conservan la notación. No inventamos chat ni evaluaciones.

@@ -7,7 +7,7 @@ import { resolveAccents } from './color.ts'
 import { fill, h } from './dom.ts'
 import { effortIcon } from './effort.ts'
 import { openHistory } from './history.ts'
-import { amount, costNote, dollars, duration, percent } from './numbers.ts'
+import { amount, jointCost, costNote, dollars, duration, percent } from './numbers.ts'
 import type { MatchState } from './state.ts'
 import { effortLabel } from './labels.ts'
 import { figurine, posterName } from './texts.ts'
@@ -80,8 +80,12 @@ export function openStats(state: MatchState, savePgn: () => void): { refresh(): 
     chart.paint()
   }
   const { w, b } = state.players
-  const notes = [costNote(names.w, w.billing), costNote(names.b, b.billing)]
-  fill(body, table, chart.root, h('div', { class: 'data-notes' }, ...[...new Set(notes)].map((n) => h('p', {}, n)),
+  const notes = spectator ? [] : [costNote(names.w, w.billing), costNote(names.b, b.billing)]
+  const totals = document.body.hasAttribute('data-totals')
+  fill(body, totals && h('p', { class: 'data-notes' }, tr('Partida completa · Coste estimado ', 'Full game · Estimated cost '),
+    jointCost([state.tally.w.usage?.cost ?? null, state.tally.b.usage?.cost ?? null]),
+    tr(' · En suscripciones se muestra el equivalente por API.', ' · Subscription costs are API equivalents.')),
+    table, !document.body.hasAttribute('data-moves-only') && chart.root, h('div', { class: 'data-notes' }, ...[...new Set(notes)].map((n) => h('p', {}, n)),
     h('p', {}, tr('La precisión mide cuánta ventaja conserva cada jugada según Stockfish. Los tokens incluyen lo que el programa de cada proveedor añade por su cuenta.', 'Accuracy measures the advantage retained after each move according to Stockfish. Token counts include provider overhead.'))))
   dialog.addEventListener('close', () => dialog.remove())
   dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close() })

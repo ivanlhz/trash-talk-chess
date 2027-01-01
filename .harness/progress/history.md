@@ -150,3 +150,8 @@ Entry format:
 **Decision:** resultados/index.json alimenta el catálogo. Las repeticiones son opcionales y se validan por separado. Sin ellas se ofrece la partida de Gemini que ya estaba en el repositorio.
 **Why:** sustituir los ejemplos de Stockfish por los resultados reales sin exponer los chats locales.
 **Evidence:** progress/results/F-031-1.md y progress/reviews/F-031-1.md.
+
+## 2027-01-01 · F-032 · Estadísticas y visor local
+**Decision:** separar la exportación de estadísticas, jugadas y chat. La versión local puede incluir todas las partidas sin publicar el historial.
+**Why:** el índice de marcadores por sí solo no permite reproducir las partidas ni comparar los costes.
+**Evidence:** progress/results/F-032-1.md y progress/reviews/F-032-1.md. Pendiente autorización para publicar los datos locales.

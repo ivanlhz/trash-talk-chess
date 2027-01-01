@@ -1,3 +1,4 @@
+import type { PublicStats } from '../shared/publicStats.ts'
 import { defineConfig } from 'vite'
 import { copyFileSync, mkdirSync, writeFileSync, existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -29,7 +30,16 @@ export default defineConfig(async () => {
       movesOnly = game.movesOnly
       files.push(file)
     }
-    games.push({ id, w, b, moves, winner, reason, replay, movesOnly })
+    const statsFile = id + '.json'
+    const stats: PublicStats | null = existsSync(join(source, statsFile))
+      ? JSON.parse(readFileSync(join(source, statsFile), 'utf8')) : null
+    if (stats) {
+      if (Math.ceil((stats.w.moves + stats.b.moves) / 2) !== moves) throw Error('Estadísticas incoherentes ' + id)
+      files.push(statsFile)
+    }
+    games.push({ id, w, b, moves, winner, reason, replay, movesOnly,
+      costs: stats ? [stats.w.usage?.cost ?? null, stats.b.usage?.cost ?? null] : null })
+
   }
   if (!games.length) throw Error('No hay partidas públicas')
   return {

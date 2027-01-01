@@ -1,3 +1,5 @@
+import { publicStats } from '../shared/publicStats.ts'
+import { toRecord } from '../server/history.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readdirSync, readFileSync } from 'node:fs'
@@ -33,4 +35,25 @@ test('la demostración pública viene del duelo de Gemini guardado en Git', asyn
   assert.equal(demo.practice, false)
   assert.match(demo.w, /Gemini/)
   assert.match(demo.b, /Gemini/)
+})
+
+
+test('las estadísticas públicas conservan el consumo sin textos privados', () => {
+  const events = JSON.parse(readFileSync('.harness/progress/results/F-028/partida-real.json', 'utf8'))
+  const record = toRecord(events)!
+  const stats = publicStats(record)
+  assert.equal(stats.w.usage?.cost, record.white.stats.usage?.cost)
+  assert.equal(stats.b.accuracy, record.black.stats.accuracy)
+  assert.equal(stats.w.moves + stats.b.moves, record.san.length)
+  assert.ok(!JSON.stringify(stats).includes('thought'))
+  assert.ok(!JSON.stringify(stats).includes(record.white.modelLabel))
+})
+
+test('un duelo sin chat conserva el análisis y omite frases y despedidas', async () => {
+  const events = JSON.parse(readFileSync('.harness/progress/results/F-028/partida-real.json', 'utf8'))
+  events.find((e: { type: string }) => e.type === 'end').lastWords = 'PRIVATE'
+  const log = await unpack(await pack(events, false))
+  assert.ok(log.some(e => e.type === 'eval'))
+  assert.ok(log.some(e => e.type === 'move' && e.ms > 0))
+  assert.ok(log.every(e => e.type !== 'chat' && (e.type !== 'move' || !e.say) && (e.type !== 'end' || !e.lastWords)))
 })

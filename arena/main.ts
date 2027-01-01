@@ -1,10 +1,11 @@
+import { jointCost } from '../client/src/ui/numbers.ts'
 import '@fontsource-variable/archivo/wdth.css'
 import './style.css'
 import { h } from '../client/src/ui/dom.ts'
 import { english, tr, switchLanguage } from '../client/src/ui/locale.ts'
 import { standings, type Result } from './results.ts'
 
-type Game = Result & { replay: boolean; movesOnly: boolean }
+type Game = Result & { replay: boolean; movesOnly: boolean; costs?: (number | null)[] | null }
 declare const PUBLIC_GAMES: Game[]
 declare const PUBLIC_DEMO: Game
 const games = PUBLIC_GAMES
@@ -21,6 +22,11 @@ byId('lang').onclick = switchLanguage
 const dialog = document.querySelector('dialog')!
 const copy = byId('copy')
 const copyLabel = copy.textContent
+const embedded = document.getElementById('offline')
+const archive = embedded ? JSON.parse(embedded.textContent!) as {
+  viewer: string; files: Record<string, string>
+} : null
+copy.hidden = !!archive
 const link = (game: Game) => '#game/' + encodeURIComponent(game.id)
 async function open(game: Game) {
   byId('duel').textContent = game.w + ' vs ' + game.b
@@ -30,12 +36,27 @@ async function open(game: Game) {
   dialog.append(loading)
   if (!dialog.open) dialog.showModal()
   try {
+    if (archive) {
+      const data = archive.files[game.id + '.txt']
+      if (!data || !/^[\w-]+$/.test(data)) throw Error()
+      const stats = archive.files[game.id + '.json'] ?? ''
+      const srcdoc = archive.viewer.replace('data-replay=""', () =>
+        'data-replay="' + data + '" data-totals="' + encodeURIComponent(stats) + '"' + (game.movesOnly ? ' data-legacy' : ''))
+      const frame = h('iframe', { title: byId('duel').textContent, srcdoc })
+      loading.replaceWith(frame)
+      frame.focus()
+      return
+    }
     const response = await fetch('./resultados/' + game.id + '.txt')
     if (!response.ok) throw Error()
     const data = (await response.text()).trim()
     if (!/^[\w-]+$/.test(data)) throw Error()
     if (!loading.isConnected || !dialog.open) return
-    const frame = h('iframe', { title: byId('duel').textContent, src: './watch.html' + (game.movesOnly ? '?moves' : '') + '#' + data })
+    const url = new URL('./watch.html', location.href)
+    if (game.movesOnly) url.searchParams.set('moves', '1')
+    if (game.costs) url.searchParams.set('stats', game.id)
+    url.hash = data
+    const frame = h('iframe', { title: byId('duel').textContent, src: url.href })
     loading.replaceWith(frame)
     frame.focus()
   } catch {
@@ -82,7 +103,8 @@ function match(game: Game) {
   return h(game.replay ? 'a' : 'div', { class: 'match', href: game.replay ? link(game) : undefined },
     h('span', { class: 'type' }, date, game.movesOnly && h('small', {}, tr('Solo jugadas', 'Moves only'))),
     h('span', { class: 'pair' }, rival('w'), h('strong', {}, score), rival('b')),
-    h('span', { class: 'meta' }, game.moves + tr(' jugadas · ', ' moves · ') + reasons[game.reason]),
+    h('span', { class: 'meta' }, game.moves + tr(' jugadas · ', ' moves · ') + reasons[game.reason],
+      game.costs && h('strong', { class: 'price' }, tr('Coste estimado ', 'Estimated cost ') + jointCost(game.costs))),
     game.replay ? h('span', { class: 'watch' }, tr('Ver partida', 'Watch game')) : h('span', { class: 'outcome' }, game.winner === 'w' ? tr('Ganan blancas', 'White wins') : game.winner === 'b' ? tr('Ganan negras', 'Black wins') : tr('Tablas', 'Draw')))
 }
 const filter = byId('rival') as HTMLSelectElement

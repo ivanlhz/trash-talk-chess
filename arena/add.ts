@@ -1,3 +1,4 @@
+import { publicStats } from '../shared/publicStats.ts'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { readAll, readLog } from '../server/history.ts'
@@ -22,9 +23,12 @@ for (const record of records) {
     results.push(resultOf(record))
     ids.add(record.id)
   }
+  if (process.argv.includes('--stats')) {
+    writeFileSync(join(target, record.id + '.json'), JSON.stringify(publicStats(record)) + '\n')
+  }
   if (existsSync(file) || !process.argv.includes('--replay')) continue
-  const raw = process.argv.includes('--chat') ? readLog(record.id) : null
-  const data = raw ? await pack(JSON.parse(raw)) : await packMoves(record)
+  const raw = readLog(record.id)
+  const data = raw ? await pack(JSON.parse(raw), process.argv.includes('--chat')) : await packMoves(record)
   const events = await unpack(data)
   const game = summarize(events)
   const san = events.flatMap(e => e.type === 'move' ? [e.san] : [])

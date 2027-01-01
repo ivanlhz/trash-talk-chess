@@ -115,3 +115,5 @@ div.match:hover{background:none}
 
 .outcome{font-size:14px;font-weight:650;text-align:right;min-width:120px}
 @media(max-width:1050px){.outcome{display:none}}
+
+.price{display:block;color:var(--paper);font-weight:650;font-variant-numeric:tabular-nums}
