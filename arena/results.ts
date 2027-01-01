@@ -42,3 +42,14 @@ export function accepts(game: Pick<Result, 'w' | 'b' | 'winner'>, query: string,
     query.trim().toLowerCase().split(/\s+/).every(word => text.includes(word)) &&
     [game.w, game.b].some(label => (!player || model(label) === player) && (!effort || label.endsWith(' · ' + effort)))
 }
+
+export function duels<T extends Pick<Result,'w'|'b'>>(games:T[]) {
+  const groups = new Map<string,T[]>()
+  for (const g of games) {
+    const key = JSON.stringify([g.w,g.b].sort())
+    const group = groups.get(key) ?? []
+    group.push(g)
+    groups.set(key,group)
+  }
+  return [...groups.values()]
+}

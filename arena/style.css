@@ -164,3 +164,23 @@ details[open] summary b{color:var(--mint)}
  #results :is(th,td):last-child{padding-right:6px}
  #results tbody th{max-width:28vw}
 }
+
+#results .series summary{grid-template-columns:1fr minmax(85px,20%) 1fr auto;gap:12px}
+.series summary div{display:grid;gap:4px;min-width:0}
+.series summary div:nth-child(2){text-align:center}
+.series summary div:nth-child(3){text-align:right}
+.series summary small{color:var(--mint);font-size:14px}
+.series summary span{font-size:14px}
+.series summary:after{grid-column:4;grid-row:1}
+.pair .side{display:flex;align-items:center;gap:5px;margin:0 0 6px;color:var(--paper)}
+.side:before{content:'';width:10px;height:10px;border-radius:50%;border:1px solid var(--paper);background:var(--paper)}
+.b .side:before{background:#090909}
+#results .tabs{flex-wrap:wrap}
+@media(max-width:600px){
+ #results .series summary{gap:6px;grid-template-columns:1fr 70px 1fr auto}
+ .series summary b{font-size:18px}
+ .series summary :is(small,span,strong){font-size:12px}
+ #results .tabs{font-size:clamp(11px,3vw,15px);gap:4px}
+ #results .match .watch{grid-row:1;grid-column:2}
+ #results .match :is(.pair,.meta){grid-column:1/-1}
+}

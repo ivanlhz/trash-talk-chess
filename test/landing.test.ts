@@ -3,7 +3,7 @@ import { toRecord } from '../server/history.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readdirSync, readFileSync } from 'node:fs'
-import { summarize, standings, type Result } from '../arena/results.ts'
+import { duels, summarize, standings, type Result } from '../arena/results.ts'
 import { pack, unpack } from '../shared/spectator.ts'
 
 test('el índice público solo contiene resultados y coincide con las repeticiones disponibles', async () => {
@@ -65,4 +65,10 @@ test('filtros por modelo, esfuerzo del mismo jugador y búsqueda de pareja', () 
   assert.ok(accepts(g, 'opus gpt astra', 'Opus 5.6', 'high', 'w'))
   assert.ok(!accepts(g, '', 'Opus 5.6', 'medium', ''))
   assert.ok(!accepts(g, '', '', '', 'draw'))
+})
+
+test('duels keep effort attached to each model across color reversals', () => {
+  const w = 'A · high', b = 'B · medium'
+  const groups = duels([{w,b}, {w:b,b:w}, {w:'A · medium',b:'B · high'}])
+  assert.deepEqual(groups.map(g => g.length), [2,1])
 })

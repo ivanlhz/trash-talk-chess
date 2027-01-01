@@ -161,3 +161,6 @@ El usuario autorizó publicar las 124 partidas con jugadas, costes y estadístic
 
 ## F-033 · Explorador de resultados
 Grupos por modelo, búsqueda, filtros compartidos, gráficas y márgenes adaptables. Ver results/F-033-1.md y reviews/F-033-1.md.
+
+## F-033 · Duelos por configuración
+124 partidas en 23 grupos únicos por pareja y esfuerzo, con colores explícitos.

@@ -3,7 +3,7 @@ import '@fontsource-variable/archivo/wdth.css'
 import './style.css'
 import { h } from '../client/src/ui/dom.ts'
 import { english, tr, switchLanguage } from '../client/src/ui/locale.ts'
-import { accepts, model, standings, type Result } from './results.ts'
+import { accepts, duels, model, standings, type Result } from './results.ts'
 
 type Game = Result & { replay: boolean; movesOnly: boolean; costs?: (number | null)[] | null }
 declare const PUBLIC_GAMES: Game[]
@@ -29,7 +29,7 @@ const archive = embedded ? JSON.parse(embedded.textContent!) as {
 copy.hidden = !!archive
 const link = (game: Game) => '#game/' + encodeURIComponent(game.id)
 async function open(game: Game) {
-  byId('duel').textContent = game.w + ' vs ' + game.b
+  byId('duel').textContent = tr('Blancas · ', 'White · ') + game.w + tr(' vs Negras · ', ' vs Black · ') + game.b
   copy.textContent = copyLabel
   const loading = h('p', { class: 'loading', role: 'status' }, tr('Cargando partida…', 'Loading game…'))
   dialog.querySelector('iframe, .loading')?.remove()
@@ -97,7 +97,7 @@ function match(game: Game) {
   const score = game.winner === 'w' ? '1 – 0' : game.winner === 'b' ? '0 – 1' : '½ – ½'
   const rival = (color: 'w' | 'b') => {
     const [label, effort] = game[color].split(' · ')
-    return h('b', { class: color }, label, effort && h('small', {}, effort))
+    return h('b', { class: color }, h('small', {class:'side'}, color === 'w' ? tr('Blancas','White') : tr('Negras','Black')), label, effort && h('small', {}, effort))
   }
   const date = game.id.slice(6,8) + '/' + game.id.slice(4,6) + '/' + game.id.slice(0,4)
   return h(game.replay ? 'a' : 'div', { class: 'match', href: game.replay ? link(game) : undefined },
@@ -125,8 +125,8 @@ const reason = select('reason', tr('Tipo de final','Ending'), Object.fromEntries
 const inputs = [query,rival,effort,outcome,reason]
 const rows = byId('rows')
 const more = byId('more')
-const tabs = ['games','models','charts','scores']
-let tab = 'games'
+const tabs = ['duels','games','models','charts','scores']
+let tab = 'duels'
 let shown = 10
 
 function bar(label: string, n: number, max: number, value: string) {
@@ -150,7 +150,8 @@ function render() {
   byId('reset').hidden = !inputs.some(el => el.value)
   more.hidden = tab !== 'games' || selected.length <= shown
   for (const id of tabs) byId(id).setAttribute('aria-pressed',String(tab === id))
-  byId('note').textContent = tab === 'games' ? tr('Blancas a la izquierda y negras a la derecha.','White on the left and Black on the right.') :
+  byId('note').textContent = tab === 'duels' ? tr('Cada duelo reúne los mismos modelos y esfuerzos, aunque cambien de color.', 'Each duel combines the same models and efforts across both colors.') :
+    tab === 'games' ? tr('Blancas a la izquierda y negras a la derecha.','White on the left and Black on the right.') :
     tab === 'models' ? tr('Cada duelo aparece en los dos modelos. Abre un modelo para ver sus partidas.','Each duel appears under both players. Expand a model to see games.') :
     tab === 'scores' ? tr('Se agrupan los niveles de esfuerzo. Victoria = 1 punto. Tablas = ½ punto.','Effort levels are combined. Win = 1 point. Draw = ½ point.') :
     tr('Porcentajes sobre las partidas filtradas.','Percentages of filtered games.')
@@ -159,7 +160,27 @@ function render() {
     return
   }
   if (tab === 'charts') rows.replaceChildren(charts(selected))
-  else if (tab === 'models') {
+  else if (tab === 'duels') {
+    const groups = duels(selected)
+    byId('total').textContent += ' · ' + groups.length + (groups.length === 1 ? tr(' duelo',' duel') : tr(' duelos',' duels'))
+    rows.replaceChildren(...groups.map(group => {
+      const {w,b} = group[0]!
+      const draws = group.filter(g => !g.winner).length
+      const wins = group.filter(g => g.winner && (w === b ? g.winner === 'w' : g[g.winner] === w)).length
+      const player = (name:string, count:number, side:string) => {
+        const [label, level] = name.split(' · ')
+        return h('div',{},h('b',{},label),h('small',{},[level,w === b && side].filter(Boolean).join(' · ')),
+          h('span',{},count + (count === 1 ? tr(' victoria',' win') : tr(' victorias',' wins'))))
+      }
+      const details = h('details',{class:'series'},h('summary',{},
+        player(w,wins,tr('Blancas','White')),
+        h('div',{},h('strong',{},group.length + (group.length === 1 ? tr(' partida',' game') : tr(' partidas',' games'))),
+          h('span',{},draws + tr(' tablas', draws === 1 ? ' draw' : ' draws'))),
+        player(b,group.length-wins-draws,tr('Negras','Black'))))
+      details.ontoggle = () => { if (details.open && details.children.length === 1) details.append(...group.map(match)) }
+      return details
+    }))
+  } else if (tab === 'models') {
     rows.replaceChildren(...ranking.sort((a,b) => b.played-a.played).map(p => {
       const group = selected.filter(g => model(g.w) === p.name || model(g.b) === p.name)
       const details = h('details',{},h('summary',{},h('b',{},p.name),
