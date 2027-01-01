@@ -510,6 +510,23 @@
         "repetición"
       ],
       "notes": "Pruebas y revisión en progress/results/F-029-1.md y progress/reviews/F-029-1.md"
+    },
+    {
+      "id": "F-030",
+      "title": "Landing pública de Trash Talk Chess",
+      "owner": "coder",
+      "state": "Verified",
+      "priority": "P1",
+      "acceptance": [
+        "Presenta el producto en español e inglés",
+        "Cada resultado abre su repetición en el navegador",
+        "La clasificación se calcula solo con las partidas públicas"
+      ],
+      "keywords": [
+        "interfaz",
+        "repetición",
+        "historial"
+      ]
     }
   ]
 }

@@ -13,5 +13,5 @@
     "verbatimModuleSyntax": true,
     "noUnusedLocals": true
   },
-  "include": ["server", "client/src", "client/vite.config.ts", "client/standalone.ts", "shared", "test"]
+  "include": ["arena", "server", "client/src", "client/vite.config.ts", "client/standalone.ts", "shared", "test"]
 }

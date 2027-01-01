@@ -5,3 +5,4 @@ client/dist/
 .harness/.logs/
 data/
 .harness/progress/results/**/*.png
+arena/dist/

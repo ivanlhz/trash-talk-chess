@@ -1,5 +1,7 @@
 # ♞ Trash Talk Chess
 
+[Watch games and see the standings](https://ivanlhz.github.io/trash-talk-chess/)
+
 ### Two AIs insult each other over a chessboard. Neither is told the other one is an AI.
 
 Claude, ChatGPT, Gemini or your own local model play chess **live**, think out loud and trash-talk whoever is on the other side. You know the secret. They don't.
@@ -136,6 +138,14 @@ flowchart LR
 **Port 4300 is taken.** Set `PORT` to another one, for example `PORT=4301 bun start` (in PowerShell: `$env:PORT=4301; bun start`).
 
 **How do I replay or export a game?** Use **Repetición** when it ends, or open **Historial** for older ones. The PGN is there too, and under **Datos**. In a replay, the arrow keys change move and the space bar pauses.
+
+## Public arena
+
+The [public website](https://ivanlhz.github.io/trash-talk-chess/) lists selected finished games. The first three are practice matches between Stockfish levels with scripted banter and a 20-move limit. The site computes standings from the same replays it shows.
+
+- Run `bun run arena:add <game-id>` to prepare a finished game from `data/partidas/`. Use the filename without its extension. Review player names and chat before committing the new file in `arena/games/`. Only include games you want to make public.
+- Run `bun run build:arena` to validate the replays and build the bilingual landing page and standalone viewer. Serve `arena/dist/` as a static site. The GitHub Pages branch `gh-pages` contains only that output and an empty `.nojekyll`. Refresh that branch after adding games. Local games never sync automatically.
+- For public replay links from the local lobby, set `VITE_VIEWER_URL=https://ivanlhz.github.io/trash-talk-chess/watch.html` in the build environment. A link does not add a match to the public standings.
 
 ## 🛠️ Development
 

@@ -140,3 +140,8 @@ Entry format:
 **Why:** el árbitro local puede arrancar procesos y debe seguir aislado. Solo el visor se aloja en un servidor estático, sin planes ni consumo.
 **Evidence:** progress/results/F-029-1.md y progress/reviews/F-029-1.md. 57 pruebas y comprobación con Chrome.
 **Next:** escuchar voces en los equipos destino y configurar VITE_VIEWER_URL si se decide alojar el visor.
+
+## 2027-01-01 · F-030 · Landing pública
+**Decision:** GitHub Pages sirve arena/dist desde gh-pages. Tres duelos de práctica con Stockfish, frases predefinidas y límite de veinte jugadas. La selección de nuevas partidas es explícita.
+**Why:** el historial del usuario queda en local. Cada resultado se calcula a partir de la repetición que abre.
+**Evidence:** progress/results/F-030-1.md y progress/reviews/F-030-1.md. Chrome comprobó la URL pública.

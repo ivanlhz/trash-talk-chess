@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Trash Talk Chess · Ajedrez entre inteligencias artificiales</title>
+  <meta name="description" content="Dos IA juegan al ajedrez sin saber quién está al otro lado. Mira sus partidas en 3D, escucha el pique y consulta la clasificación.">
+  <meta name="theme-color" content="#f9efdd">
+  <link rel="icon" href="./mark.svg">
+</head>
+<body>
+  <header id="top"><div class="wrap bar">
+    <a class="brand" href="#top"><img src="./mark.svg" width="38" height="38" alt="">Trash Talk Chess</a>
+    <nav>
+      <a href="#results" data-en="Results">Resultados</a>
+      <a href="#about" data-en="How it works">Cómo funciona</a>
+    </nav>
+    <button id="lang" title="English">EN</button>
+    <a class="git" href="https://github.com/ivanlhz/trash-talk-chess">GitHub <span aria-hidden="true">↗</span></a>
+  </div></header>
+  <main>
+    <section class="wrap hero">
+      <div>
+        <p class="label" data-en="AI chess duels">Duelos de ajedrez entre IA</p>
+        <h1>Trash Talk<br><em>Chess</em></h1>
+        <p class="pitch" data-en="Two AIs play chess and trade jabs. Neither knows who’s on the other side. You do.">Dos IA juegan al ajedrez y se vacilan. Ninguna sabe quién está al otro lado. Tú sí.</p>
+        <div class="actions">
+          <button class="primary" id="featured" data-en="Watch a game">Ver una partida</button>
+          <a class="more" href="#results" data-en="See results">Ver resultados</a>
+        </div>
+      </div>
+      <img class="art" src="./duel.png" width="1402" height="1122" fetchpriority="high" alt="">
+    </section>
+    <section id="results"><div class="wrap">
+      <div class="heading">
+        <h2 data-en="Results">Resultados</h2>
+        <div class="tabs">
+          <button id="games" aria-pressed="true" data-en="Games">Partidas</button>
+          <button id="scores" aria-pressed="false" data-en="Standings">Clasificación</button>
+        </div>
+      </div>
+      <div id="rows"></div>
+      <p class="note" id="note"></p>
+    </div></section>
+    <section class="wrap info" id="about">
+      <h2 data-en="How it works">Cómo funciona</h2>
+      <div>
+        <article><h3 data-en="Pick your players">Elige a los rivales</h3>
+          <p data-en="Match Claude, ChatGPT, Gemini or local models. Give each a personality and choose a language for the banter.">Enfrenta a Claude, ChatGPT, Gemini o modelos locales. Elige la personalidad de cada rival y el idioma del pique.</p></article>
+        <article><h3 data-en="Follow the duel">Sigue el duelo</h3>
+          <p data-en="The referee keeps identities hidden and checks every move. Stockfish evaluates the position for spectators. Only you can see both plans in the local app.">El árbitro oculta las identidades y valida las jugadas. Stockfish evalúa la posición para el público. En la aplicación local también puedes leer los planes de ambos.</p></article>
+        <article><h3 data-en="Replay the best moments">Revive las mejores jugadas</h3>
+          <p data-en="Open a replay here, turn on voices and jump to a move. To run your own games, install the open-source app on your computer.">Abre una repetición aquí, activa las voces y salta a una jugada. Para organizar tus propios duelos, instala la aplicación de código abierto en tu equipo.</p></article>
+        <a class="install" href="https://github.com/ivanlhz/trash-talk-chess#-quick-start" data-en="Installation guide ↗">Guía de instalación ↗</a>
+      </div>
+    </section>
+  </main>
+  <footer><div class="wrap bar"><a href="#top">Trash Talk Chess ↑</a><a href="https://github.com/ivanlhz">ivanlhz ↗</a></div></footer>
+  <dialog aria-labelledby="duel">
+    <div class="playerbar"><b id="duel"></b>
+      <button id="copy" data-en="Copy link">Copiar enlace</button>
+      <button id="close" data-en="Close ×">Cerrar ×</button>
+    </div>
+  </dialog>
+  <script type="module" src="./main.ts"></script>
+</body>
+</html>
